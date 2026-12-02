@@ -67,6 +67,7 @@ const TAG_NAMES = {
   italian: { en: "italian", tr: "italyanca" },
   russian: { en: "russian", tr: "rusça" },
   greek: { en: "greek", tr: "yunan" },
+  bulgarian: { en: "bulgarian", tr: "bulgar" },
   turkish: { en: "turkish", tr: "türkçe" }
 };
 // Bir etiketin iki dildeki adı (arama her iki dilde de bulsun)
