@@ -165,9 +165,12 @@
 .credits dd { margin:0; font-family:var(--font-body); font-weight:600; font-size:15px; color:var(--ink); }
 @media (max-width:720px){ .bandside { align-items:stretch; } .bandside .player { width:100%; } .credits { align-items:flex-start; text-align:left; } .credits div { justify-content:flex-start; } }
 /* Gitar akor şemaları */
-.gtr { margin:6px auto 22px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+/* gitar şemaları: armoninin sağında, alt alta */
+.gridrow { display:flex; justify-content:center; align-items:flex-start; gap:clamp(16px,3vw,40px); }
+.gridrow .grid { flex:1 1 0; min-width:0; }
+.gtr { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; padding-top:18px; }
 .gtr .gl { font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--red); letter-spacing:.04em; }
-.gtr .gcards { display:flex; flex-wrap:wrap; justify-content:center; gap:14px 22px; }
+.gtr .gcards { display:flex; flex-direction:column; align-items:center; gap:16px; }
 .gcard { margin:0; display:flex; flex-direction:column; align-items:center; gap:2px; }
 .gcard figcaption { font-family:var(--font-chord); font-weight:700; font-size:20px; color:var(--ink); line-height:1.2; }
 .gbox .fr, .gbox .st { stroke:var(--muted); stroke-width:1; }
@@ -182,3 +185,8 @@
 .gtr.off { flex-direction:row; gap:10px; }
 .gtr.off .gn { font-size:12px; color:var(--muted); }
 .gbox { width:104px; height:auto; }
+@media (max-width:900px){
+  .gridrow { display:contents; }
+  .gtr { padding:10px 0 18px; }
+  .gtr .gcards { flex-direction:row; flex-wrap:wrap; justify-content:center; gap:14px 22px; }
+}

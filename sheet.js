@@ -171,8 +171,9 @@ function chordBoxSVG(str){
 function guitarHTML(s,k){
   const g=s.guitar; if(!g||!Object.keys(g).length)return"";
   const T=x=>(window.t?window.t(x):x);
-  if(k.semis)return `<div class="gtr off"><span class="gl">${esc(T("gtrTitle"))}</span><span class="gn">${esc(T("gtrOrig").replace("{k}",nice(String(s.key||"").split(" ")[0])))}</span></div>`;
-  return `<div class="gtr"><span class="gl">${esc(T("gtrTitle"))}</span><div class="gcards">${Object.entries(g).map(([name,shape])=>`<figure class="gcard"><figcaption>${chordHTML(name)}</figcaption>${chordBoxSVG(shape)}</figure>`).join("")}</div></div>`;
+  // transpoze edilmişse şemalar yanlış tonda kalır: gösterme
+  if(k.semis)return "";
+  return `<div class="gtr"><div class="gcards">${Object.entries(g).map(([name,shape])=>`<figure class="gcard"><figcaption>${chordHTML(name)}</figcaption>${chordBoxSVG(shape)}</figure>`).join("")}</div></div>`;
 }
 function sheetHTML(s,t,asRoot){
   const key=parseKey(s.key), k=asRoot?targetKeyAs(key,asRoot):targetKey(key,t), narrow=window.innerWidth<720||state.split;
@@ -266,7 +267,7 @@ function sheetHTML(s,t,asRoot){
   const player=refs.length?`<div class="player" data-n="${refs.length}"><div class="pv-viewport"><div class="pv-track">${refs.map((r,i)=>`<a class="pv-slide" href="${esc(r.url)}" target="_blank" rel="noopener" tabindex="${i?-1:0}"><span class="pv-play" aria-hidden="true"></span><span class="pv-txt"><span class="pv-t">${esc(r.label)}</span></span></a>`).join("")}</div></div>${refs.length>1?`<div class="pv-dots">${refs.map((r,i)=>`<button class="pv-dot" data-ref="${i}" aria-label="${window.t?window.t("refRec"):"Referans"} ${i+1}" aria-current="${i===0}"></button>`).join("")}</div>`:""}</div>`:"";
   return {key:keyText(key,k.root), html:`<article class="sheet">
     <header class="band"><div>${s.draft?`<span class="draftmark">taslak</span>`:""}<h1>${esc(title)}</h1>${alts.length?`<div class="alts">${alts.map(esc).join(" / ")}</div>`:""}${meta?`<div class="metaline">${meta}</div>`:""}</div>${(player||credits)?`<div class="bandside">${credits}${player}</div>`:""}</header>
-    <div class="body"><div class="grid"><div class="gridin" style="width:min(100%,${gridW}em)">${rows}</div></div>${guitarHTML(s,k)}${lyr}${relHTML}</div>
+    <div class="body"><div class="gridrow"><div class="grid"><div class="gridin" style="width:min(100%,${gridW}em)">${rows}</div></div>${guitarHTML(s,k)}</div>${lyr}${relHTML}</div>
   </article>`};
 }
 // Akorlar ölçüye sığmıyorsa ızgarayı orantılı küçült (hiza bozulmadan)
