@@ -168,12 +168,19 @@ function chordBoxSVG(str){
   });
   return o+`</svg>`;
 }
+function voicingHTML(s,k){
+  // voicing: { "Em69": "G B C# F#" } → sağ sütunda kırmızı not: (akor) + çalınan sesler; tonla birlikte transpoze olur
+  const v=s.voicing; if(!v||!Object.keys(v).length)return"";
+  return Object.entries(v).map(([name,notes])=>`<div class="vcard"><div class="vname">(${chordHTML(transposeChord(name,k),false,false)})</div><div class="vnotes">${String(notes).trim().split(/\s+/).map(n=>esc(nice(moveNote(n.replace(/♯/g,"#").replace(/♭/g,"b"),k.steps,k.semis,k.preferFlat)))).join(" ")}</div></div>`).join("");
+}
 function guitarHTML(s,k){
-  const g=s.guitar; if(!g||!Object.keys(g).length)return"";
+  const g=s.guitar||{}, vo=voicingHTML(s,k);
+  if(!vo&&!Object.keys(g).length)return"";
   const T=x=>(window.t?window.t(x):x);
   // transpoze edilmişse şemalar yanlış tonda kalır: gösterme
-  if(k.semis)return "";
-  return `<div class="gtr"><div class="gcards">${Object.entries(g).map(([name,shape])=>`<figure class="gcard"><figcaption>${chordHTML(name)}</figcaption>${chordBoxSVG(shape)}</figure>`).join("")}</div></div>`;
+  const cards=k.semis?"":Object.entries(g).map(([name,shape])=>`<figure class="gcard"><figcaption>${chordHTML(name)}</figcaption>${chordBoxSVG(shape)}</figure>`).join("");
+  if(!vo&&!cards)return"";
+  return `<div class="gtr">${vo}${cards?`<div class="gcards">${cards}</div>`:""}</div>`;
 }
 function sheetHTML(s,t,asRoot){
   const key=parseKey(s.key), k=asRoot?targetKeyAs(key,asRoot):targetKey(key,t), narrow=window.innerWidth<720||state.split;

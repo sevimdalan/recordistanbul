@@ -190,3 +190,8 @@
   .gtr { padding:10px 0 18px; }
   .gtr .gcards { flex-direction:row; flex-wrap:wrap; justify-content:center; gap:14px 22px; }
 }
+/* voicing notu: (Em69) + G B C♯ F♯ — kırmızı, armoninin sağında */
+.vcard { color:var(--red); text-align:center; font-family:var(--font-chord); font-weight:700; line-height:1.15; margin-bottom:14px; }
+.vcard .vname { font-size:19px; }
+.vcard .vname * { color:var(--red) !important; }
+.vcard .vnotes { font-size:17px; letter-spacing:.02em; }
