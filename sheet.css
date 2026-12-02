@@ -151,3 +151,4 @@
   .player { width:100%; justify-self:stretch; }
   .verse { column-gap:12px; font-size:.92em; }
 }
+.seclab .lt { display:inline-block; text-transform:none; border:1.5px solid var(--label); padding:0 .3em; margin-left:.4em; line-height:1.3; }

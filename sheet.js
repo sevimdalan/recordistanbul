@@ -8,7 +8,7 @@ const SECTIONS=[
   {keys:["taksim","solo"],tr:"Taksim",en:"Solo"},
   {keys:["son","bitiş","bitis","coda"],tr:"Son",en:"Coda"}
 ];
-function secLabel(lab,sg){const l=String(lab||"").toLocaleLowerCase("tr");const s=SECTIONS.find(x=>x.keys.includes(l));return s?s[sg&&versionsOf(sg)[0].lang==="english"?"en":"tr"]:lab;}
+function secLabel(lab,sg){const en=sg&&versionsOf(sg)[0].lang==="english";return String(lab||"").split(/(\s*\/\s*|\s+)/).map(p=>{const s=SECTIONS.find(x=>x.keys.includes(p.toLocaleLowerCase("tr")));return s?s[en?"en":"tr"]:p;}).join("");}
 function parseRefs(s){return String(s.refs||"").split("\n").map(l=>l.trim()).filter(l=>/^https?:\/\//.test(l)).map(l=>{const [u,...rest]=l.split("|");return{url:u.trim(),label:rest.join("|").trim()||s.title||(window.t?window.t("refRec"):"Referans kayıt")};});}
 
 /* ---------- Müzik mantığı ---------- */
@@ -94,7 +94,7 @@ function parseChordText(text){
     const m=l.match(/^\s*([^|\[\s:][^:|]*?):\s+(.*)$/);
     if(m){lab=m[1].trim();l=m[2];}
     const toks=l.trim().split(/\s+/);
-    if(toks.length>1&&/^x\d+$/i.test(toks[toks.length-1]))suf=toks.pop();
+    if(toks.length>1&&/^x(\d+|∞)$/i.test(toks[toks.length-1]))suf=toks.pop().replace(/^x∞$/i,"∞");
     return{lab,box:/^[A-Z]$/.test(lab),line:toks.join(" "),suf};
   });
 }
@@ -164,7 +164,7 @@ function sheetHTML(s,t,asRoot){
       }).join("");
       return `<span class="bar${i.meter?" hasmeter":""}">${i.volta?`<span class="volta"><span>${i.volta}.</span></span>`:""}${i.meter?`<span class="barmeter" title="${esc(i.meter)}">${esc(i.meter).split("/").map(x=>`<b>${x}</b>`).join("")}</span>`:""}${cells}</span>`;
     }).join("");
-    const lab=first&&r.lab?`<div class="seclab${r.box?" box":""}">${esc(r.box?r.lab:secLabel(r.lab,s))}</div>`:"";
+    const lab=first&&r.lab?`<div class="seclab${r.box?" box":""}">${r.box?esc(r.lab):(m=>m?esc(secLabel(m[1],s))+`<span class="lt">${m[2]}</span>`:esc(secLabel(r.lab,s)))(r.lab.match(/^(.+)\s([A-Z])$/))}</div>`:"";
     return `<div class="row">${lab}<div class="rowline"><div class="bars" style="width:${nBars(items)/maxBars*100}%">${inner}</div><span class="suf">${last?esc(r.suf):""}</span></div></div>`;
   }).join("");
   const gridW=maxBars*barW;
