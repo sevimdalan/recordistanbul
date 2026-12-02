@@ -133,6 +133,45 @@ function targetKeyAs(key,root){
   const steps=(LET.indexOf(root[0])-LET.indexOf(key.root[0])+7)%7;
   return{root,steps,semis,preferFlat:root.includes("b")||(["F","D","G","C"].includes(root)&&key.mode!=="major")};
 }
+/* ---------- Gitar akor şemaları ----------
+   songs.js: guitar: { "Bm7b5": "x2323x/x1324x" }  → perdeler (kalın E'den ince e'ye; x=çalma, 0=açık; 10+ perde için "x.10.12.12.11.x")
+   "/" sonrası isteğe bağlı parmak numaraları (aynı parmak aynı perdede birden çok telde → barre çizilir) */
+function parseShape(str){
+  const [f,g]=String(str).split("/");
+  const sp=v=>v&&v.includes(".")?v.split("."):String(v||"").split("");
+  const frets=sp(f).map(x=>/^x$/i.test(x)?null:+x), fing=g?sp(g):[];
+  return{frets,fing};
+}
+function chordBoxSVG(str){
+  const {frets,fing}=parseShape(str), n=frets.length||6;
+  const pressed=frets.filter(x=>x>0), mx=Math.max(0,...pressed), mn=pressed.length?Math.min(...pressed):1;
+  const base=mx<=5?1:mn, rowsN=Math.max(4,mx-base+1);
+  const W=74,H=26+rowsN*16+6, L=12, R=W-8, T=24, gap=(R-L)/(n-1), fh=16;
+  let o=`<svg class="gbox" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
+  o+=base===1?`<rect x="${L-1}" y="${T-3}" width="${R-L+2}" height="4" class="nut"/>`:`<text x="${L-4}" y="${T+fh*0.72}" class="bf" text-anchor="end">${base}</text>`;
+  for(let i=0;i<=rowsN;i++)o+=`<line x1="${L}" x2="${R}" y1="${T+i*fh}" y2="${T+i*fh}" class="fr"/>`;
+  for(let i=0;i<n;i++)o+=`<line x1="${L+i*gap}" x2="${L+i*gap}" y1="${T}" y2="${T+rowsN*fh}" class="st"/>`;
+  // barre: aynı parmak, aynı perde, birden çok tel
+  const done=new Set();
+  fing.forEach((fg,i)=>{
+    if(!/^[1-4]$/.test(fg)||done.has(fg+":"+frets[i]))return;
+    const idx=frets.map((v,j)=>(fing[j]===fg&&v===frets[i])?j:-1).filter(j=>j>=0);
+    if(idx.length>1){done.add(fg+":"+frets[i]);const y=T+(frets[i]-base+0.5)*fh;o+=`<rect x="${L+idx[0]*gap-5}" y="${y-5}" width="${(idx[idx.length-1]-idx[0])*gap+10}" height="10" rx="5" class="dot"/>`;}
+  });
+  frets.forEach((v,i)=>{
+    const x=L+i*gap;
+    if(v===null)o+=`<text x="${x}" y="${T-7}" class="mk" text-anchor="middle">×</text>`;
+    else if(v===0)o+=`<circle cx="${x}" cy="${T-10}" r="3" class="open"/>`;
+    else{const y=T+(v-base+0.5)*fh;o+=`<circle cx="${x}" cy="${y}" r="5.6" class="dot${fing[i]==="1"?" f1":""}"/>`;if(/^[1-4T]$/.test(fing[i]||""))o+=`<text x="${x}" y="${y+3.3}" class="fn" text-anchor="middle">${fing[i]}</text>`;}
+  });
+  return o+`</svg>`;
+}
+function guitarHTML(s,k){
+  const g=s.guitar; if(!g||!Object.keys(g).length)return"";
+  const T=x=>(window.t?window.t(x):x);
+  if(k.semis)return `<div class="gtr off"><span class="gl">${esc(T("gtrTitle"))}</span><span class="gn">${esc(T("gtrOrig").replace("{k}",nice(String(s.key||"").split(" ")[0])))}</span></div>`;
+  return `<div class="gtr"><span class="gl">${esc(T("gtrTitle"))}</span><div class="gcards">${Object.entries(g).map(([name,shape])=>`<figure class="gcard"><figcaption>${chordHTML(name)}</figcaption>${chordBoxSVG(shape)}</figure>`).join("")}</div></div>`;
+}
 function sheetHTML(s,t,asRoot){
   const key=parseKey(s.key), k=asRoot?targetKeyAs(key,asRoot):targetKey(key,t), narrow=window.innerWidth<720||state.split;
   // Tüm satırlar aynı ızgarada: her ölçü eşit genişlikte, ölçü çizgileri alt alta hizalı
@@ -225,7 +264,7 @@ function sheetHTML(s,t,asRoot){
   const player=refs.length?`<div class="player" data-n="${refs.length}"><div class="pv-viewport"><div class="pv-track">${refs.map((r,i)=>`<a class="pv-slide" href="${esc(r.url)}" target="_blank" rel="noopener" tabindex="${i?-1:0}"><span class="pv-play" aria-hidden="true"></span><span class="pv-txt"><span class="pv-t">${esc(r.label)}</span></span></a>`).join("")}</div></div>${refs.length>1?`<div class="pv-dots">${refs.map((r,i)=>`<button class="pv-dot" data-ref="${i}" aria-label="${window.t?window.t("refRec"):"Referans"} ${i+1}" aria-current="${i===0}"></button>`).join("")}</div>`:""}</div>`:"";
   return {key:keyText(key,k.root), html:`<article class="sheet">
     <header class="band"><div>${s.draft?`<span class="draftmark">taslak</span>`:""}<h1>${esc(title)}</h1>${alts.length?`<div class="alts">${alts.map(esc).join(" / ")}</div>`:""}${meta?`<div class="metaline">${meta}</div>`:""}</div>${(player||credits)?`<div class="bandside">${credits}${player}</div>`:""}</header>
-    <div class="body"><div class="grid"><div class="gridin" style="width:min(100%,${gridW}em)">${rows}</div></div>${lyr}${relHTML}</div>
+    <div class="body"><div class="grid"><div class="gridin" style="width:min(100%,${gridW}em)">${rows}</div></div>${guitarHTML(s,k)}${lyr}${relHTML}</div>
   </article>`};
 }
 // Akorlar ölçüye sığmıyorsa ızgarayı orantılı küçült (hiza bozulmadan)
