@@ -6,7 +6,9 @@ const SECTIONS=[
   {keys:["nak","nakarat","chorus"],tr:"Nakarat",en:"Chorus"},
   {keys:["meyan","bridge"],tr:"Meyan",en:"Bridge"},
   {keys:["taksim","solo"],tr:"Taksim",en:"Solo"},
-  {keys:["son","bitiş","bitis","coda"],tr:"Son",en:"Coda"}
+  {keys:["son","bitiş","bitis","coda"],tr:"Son",en:"Coda"},
+  {keys:["yavaş","yavas","slow"],tr:"Yavaş",en:"Slow"},
+  {keys:["köprü","kopru"],tr:"Köprü",en:"Bridge"}
 ];
 function secLabel(lab,sg){const en=sg&&versionsOf(sg)[0].lang==="english";return String(lab||"").split(/(\s*\/\s*|\s+)/).map(p=>{const s=SECTIONS.find(x=>x.keys.includes(p.toLocaleLowerCase("tr")));return s?s[en?"en":"tr"]:p;}).join("");}
 function parseRefs(s){return String(s.refs||"").split("\n").map(l=>l.trim()).filter(l=>/^https?:\/\//.test(l)).map(l=>{const [u,...rest]=l.split("|");return{url:u.trim(),label:rest.join("|").trim()||s.title||(window.t?window.t("refRec"):"Referans kayıt")};});}
