@@ -219,7 +219,7 @@ function sheetHTML(s,t,asRoot){
   const crRows=[];
   if(cr.lyrics&&cr.lyrics===cr.music)crRows.push([T("crBoth"),cr.lyrics]);
   else{if(cr.lyrics)crRows.push([T("crLyrics"),cr.lyrics]);if(cr.music)crRows.push([T("crMusic"),cr.music]);}
-  if(cr.arr)crRows.push([T("crArr"),cr.arr]);if(cr.compiled)crRows.push([T("crCompiled"),cr.compiled]);if(cr.source)crRows.push([T("crSource"),cr.source]);
+  if(cr.source)crRows.push([T("crSource"),cr.source]);if(cr.compiled)crRows.push([T("crCompiled"),cr.compiled]);if(cr.arr)crRows.push([T("crArr"),cr.arr]);
   crRows.forEach(r=>{if(/^anonim$/i.test(r[1]))r[1]=T("crAnon");});
   const credits=crRows.length?`<dl class="credits">${crRows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:"";
   const player=refs.length?`<div class="player" data-n="${refs.length}"><div class="pv-viewport"><div class="pv-track">${refs.map((r,i)=>`<a class="pv-slide" href="${esc(r.url)}" target="_blank" rel="noopener" tabindex="${i?-1:0}"><span class="pv-play" aria-hidden="true"></span><span class="pv-txt"><span class="pv-t">${esc(r.label)}</span></span></a>`).join("")}</div></div>${refs.length>1?`<div class="pv-dots">${refs.map((r,i)=>`<button class="pv-dot" data-ref="${i}" aria-label="${window.t?window.t("refRec"):"Referans"} ${i+1}" aria-current="${i===0}"></button>`).join("")}</div>`:""}</div>`:"";
