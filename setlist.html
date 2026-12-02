@@ -137,10 +137,10 @@ body.pdf #out { width:720px; margin:0 auto; }
     <div id="out"></div>
   </div>
 
-<script src="data.enc.js?v=16"></script>
+<script src="data.enc.js?v=17"></script>
 <script src="lock.js?v=1"></script>
 <script type="text/ri" data-src="i18n.js?v=11"></script>
-<script type="text/ri" data-src="sheet.js?v=26"></script>
+<script type="text/ri" data-src="sheet.js?v=27"></script>
 <script type="text/ri">
 const $=id=>document.getElementById(id);
 /* Üst çubuk + arayüz dili (i18n.js) */
@@ -316,7 +316,7 @@ function renderOut(){
   const cover=`<section class="cover"><h2>${esc(name||"Setlist")}</h2><div class="date">${esc(new Date().toLocaleDateString(t("dateLocale"),{day:"numeric",month:"long",year:"numeric"}))} · ${t("pieces",songs)}</div><ol>${G.map(g=>{
     if(g.sec){n=0;return `<li class="sec">${esc(g.sec)}</li>`;}
     n++;
-    const k=g.parts.map(({it,ix})=>{const o=it.o||{};return [niceKey(sheets[ix].key),g.parts.length>1?"":it.s.meter,o.langs&&o.langs.length?o.langs.join("+"):""].filter(Boolean).join(" · ");}).join(" / ");
+    const k=g.parts.map(({it,ix})=>{const o=it.o||{};return [niceKey(sheets[ix].key),g.parts.length>1?"":[].concat(it.s.meter||[]).join(", "),o.langs&&o.langs.length?o.langs.join("+"):""].filter(Boolean).join(" · ");}).join(" / ");
     return `<li><span class="n">${n}</span><span>${g.parts.map(({it})=>esc(itemTitle(it))).join(` <b class="plus">+</b> `)}</span><span class="k">${esc(k)}</span></li>`;
   }).join("")}</ol></section>`;
   let pendingSec=""; n=0;
