@@ -95,7 +95,7 @@ function parseChordText(text){
     if(m){lab=m[1].trim();l=m[2];}
     const toks=l.trim().split(/\s+/);
     if(toks.length>1&&/^x(\d+|∞)$/i.test(toks[toks.length-1]))suf=toks.pop().replace(/^x∞$/i,"∞");
-    return{lab,box:/^[A-Z]$/.test(lab),line:toks.join(" "),suf};
+    return{lab,box:/^([A-Z]|[IVX]+)$/.test(lab),line:toks.join(" "),suf};
   });
 }
 function blHTML(t){
