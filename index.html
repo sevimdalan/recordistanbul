@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Record Istanbul</title>
+  <link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+  <div class="home" id="home">
+    <div class="red"></div>
+    <a class="explore" id="explore" lang="en" href="songs.html">explore music.</a>
+  </div>
+  <script>
+    // Dokunmatik ekranlarda (telefon/tablet) hover yok: dokununca efekti kısa süre göster, sonra geç.
+    const home = document.getElementById("home");
+    document.getElementById("explore").addEventListener("click", e => {
+      if (window.matchMedia("(hover: none)").matches) {
+        const href = e.currentTarget.href;   // adresi şimdi al (zamanlayıcı içinde kayboluyordu)
+        e.preventDefault(); home.classList.add("on");
+        setTimeout(() => { location.href = href; }, 350);
+      }
+    });
+    window.addEventListener("pageshow", () => home.classList.remove("on"));
+  </script>
+</body>
+</html>

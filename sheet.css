@@ -1,0 +1,153 @@
+/* ===== Akor / söz sayfası (prototipten uyarlandı) ===== */
+.sp { --ink:#f4f4f4; --muted:rgba(255,255,255,.6); --line:rgba(255,255,255,.16); --label:var(--red);
+  --font-chord:"DM Sans","Helvetica Neue",Arial,sans-serif; --font-body:"DM Sans","Helvetica Neue",Arial,sans-serif;
+  --cscale:1; --lscale:1; max-width:1000px; margin:0 auto; padding:18px clamp(10px,3vw,32px) 70px; font-family:var(--font-body); color:var(--ink); }
+.sp button { font:inherit; color:inherit; cursor:pointer; }
+
+/* Araç çubuğu */
+.toolbar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:center; padding:4px 0 16px; }
+.grp[hidden] { display:none; }
+.grp { display:flex; align-items:center; gap:6px; }
+.grp .lbl { font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted); margin-right:2px; }
+.btn { border:1px solid var(--line); background:rgba(0,0,0,.35); border-radius:6px; min-width:36px; height:34px; padding:0 10px;
+  display:inline-flex; align-items:center; justify-content:center; font-size:13px; white-space:nowrap; }
+.btn:hover { border-color:var(--red); }
+.btn[aria-pressed="true"] { background:var(--red); border-color:var(--red); color:#fff; }
+.shift { font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted); min-width:22px; }
+
+/* Kağıt */
+.sheet { background:rgba(8,8,8,.72); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); border:1px solid var(--line); overflow:hidden; }
+.band { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,290px); gap:14px 24px; align-items:center; padding:24px 24px 18px;
+  border-bottom:1px solid var(--line); }
+.band h1 { margin:0; font-family:var(--font-body); font-size:28px; font-weight:700; line-height:1.15; text-wrap:balance; color:var(--red); }
+.band .sub { font-style:italic; opacity:.85; font-size:15px; }
+.metaline { display:flex; gap:4px 14px; flex-wrap:wrap; align-items:baseline; margin-top:8px; font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--muted); }
+.metaline { align-items:center; gap:10px; margin-top:10px; }
+.metaline .meter { font-family:var(--font-body); font-weight:700; font-size:16px; color:var(--ink); background:rgba(255,255,255,.1);
+  padding:3px 8px; border-radius:4px; }
+.metaline .rhythm { font-size:22px; letter-spacing:.06em; word-spacing:.35em; color:var(--ink); line-height:1; font-family:"Segoe UI Symbol","Noto Music","DejaVu Sans",sans-serif; }
+.metaline .info { font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--muted); }
+.body { padding:clamp(18px,4vw,40px) clamp(10px,3vw,36px); }
+
+/* Akor ızgarası */
+.grid { display:flex; justify-content:center; font-size:calc(clamp(18px,2.6vw,26px) * var(--cscale)); }
+.gridin { display:flex; flex-direction:column; gap:clamp(8px,1.4vw,14px); padding-right:1.2em; }
+.row { display:flex; flex-direction:column; width:100%; }
+.rowline { display:flex; align-items:center; }
+.rowline .bars { min-width:0; }
+.row .suf { width:0; overflow:visible; white-space:nowrap; padding-left:.35em; font-family:"IBM Plex Mono",monospace; font-weight:400; font-size:.42em; color:var(--label); }
+.seclab { font-family:"IBM Plex Mono",monospace; font-size:max(11px,.46em); color:var(--label); margin:0 0 .15em .05em; text-transform:lowercase; letter-spacing:.02em; }
+.seclab.box { align-self:flex-start; border:1.5px solid var(--label); padding:0 .35em; text-transform:none; line-height:1.45; margin-bottom:.25em; }
+.bars { display:flex; align-items:stretch; min-width:0; }
+.bar { flex:1 1 0; min-width:0; display:flex; align-items:flex-end; position:relative; padding:.35em .12em .1em; }
+.altch { position:absolute; top:100%; left:50%; transform:translateX(-50%); font-size:.45em; color:var(--muted); margin-top:.15em; line-height:1; white-space:nowrap; }
+/* Alternatif akorun ne zaman çalındığı: Cm~Gm=kıta → Gm altında küçük kırmızı "kıta" */
+/* Alternatif akor: ana akor biraz yukarı, alternatif altında ortalı ve okunur boyutta; not sağda (ortalamayı bozmaz) */
+.cell.hasalt > .ch { transform:translateY(-.3em); }
+.cell.hasalt > .altch { font-size:.62em; top:calc(100% - .55em); color:rgba(255,255,255,.62); }
+/* Akorun altında küçük kırmızı not: D7=x5 */
+.chnote { position:absolute; top:calc(100% - .15em); letter-spacing:.06em; left:50%; transform:translateX(-50%); font-family:"IBM Plex Mono",monospace; font-size:.5em; font-weight:600; color:var(--red); white-space:nowrap; }
+/* Uzun nota dizisi ölçüye sığmazsa alt satıra kaysın (taşıp tüm şemayı küçültmesin) */
+.runcell .brun { font-size:.6em; word-spacing:0; letter-spacing:.02em; white-space:normal; text-align:center; overflow-wrap:anywhere; }
+.runnote { font-family:var(--font-chord); font-size:.42em; font-weight:700; color:var(--red); line-height:1.2; }
+.altnote { position:absolute; left:100%; top:50%; transform:translateY(-50%); font-family:"IBM Plex Mono",monospace; font-weight:400; font-size:.55em; color:var(--red); margin-left:.35em; letter-spacing:.02em; }
+.brun { font-family:"DM Sans",sans-serif; font-weight:700; font-size:max(14px,.68em); color:var(--red); white-space:nowrap; letter-spacing:.04em; word-spacing:.15em; line-height:1; padding-bottom:.15em; }
+.cell { position:relative; flex:1 1 auto; display:flex; flex-direction:column; align-items:center; padding:0 .16em; }
+/* Nota dizisi sütunları: yazı ızgarayla birlikte küçülebilsin (sabit 14px alt sınır yok), yoksa satır taşar ve tüm şema küçülüp bölünür */
+.rncols { display:inline-flex; align-items:flex-end; gap:.32em; max-width:100%; }
+.rn { display:inline-flex; flex-direction:column; align-items:center; min-width:0; }
+.rn .brun { letter-spacing:0; font-size:.68em; }
+.beats { font-family:"IBM Plex Mono",monospace; font-size:.5em; font-weight:500; color:rgba(255,255,255,.62); height:1.4em; line-height:1.4em; }
+.beats.notes { font-family:"Segoe UI Symbol","Noto Music","DejaVu Sans",sans-serif; font-size:.58em; letter-spacing:.04em; color:var(--muted); height:1.3em; line-height:1.3em; }
+.volta { position:absolute; top:-.25em; left:0; right:.3em; height:.9em; border-top:1.5px solid var(--ink); border-left:1.5px solid var(--ink); }
+/* Ara ölçü değişimi: ölçünün içinde, solda, nota yazısındaki gibi üst üste (2 over 4) */
+.barmeter { position:absolute; left:.45em; bottom:.16em; display:flex; flex-direction:column; align-items:center; font-family:var(--font-chord); font-size:.52em; font-weight:800; line-height:.92; color:var(--red); }
+.barmeter b { font-weight:800; }
+.bar.hasmeter { padding-left:1.2em; }
+.volta span { position:absolute; top:.05em; left:.25em; font-family:"IBM Plex Mono",monospace; font-size:.38em; color:var(--label); }
+.bl { flex:0 0 .55em; display:flex; align-items:center; justify-content:center; gap:.09em; align-self:stretch; padding:.3em 0 0; }
+.bl i { display:block; background:var(--ink); align-self:stretch; }
+.bl i.thin { width:.06em; min-width:1.5px; }
+.bl i.thick { width:.17em; }
+.bl .dots { display:flex; flex-direction:column; gap:.2em; justify-content:center; }
+.bl .dots::before, .bl .dots::after { content:""; width:.15em; height:.15em; border-radius:50%; background:var(--ink); }
+
+/* Akor sembolü — iReal Pro tarzı: kök büyük, nitelik (−, △, ø, o, +) küçük üstte, sayılar küçük altta */
+.ch { font-family:var(--font-chord); font-weight:700; line-height:1; white-space:nowrap; display:inline-flex; align-items:flex-start; }
+.ch .r { line-height:.8; }
+.ch .acc { font-size:.5em; line-height:1; margin:-.1em 0 0 .02em; }
+.ch .qx { display:inline-flex; flex-direction:column; justify-content:space-between; height:.8em; margin-left:.04em; }
+.ch .qx > span { font-size:.48em; line-height:.9; font-weight:700; }
+.ch .qx .q { min-height:.9em; }
+.ch .bs { font-weight:600; }
+.ch.opt { font-size:.78em; color:var(--muted); }
+.ch.opt::before { content:"("; font-weight:400; line-height:.8; }
+.ch.opt::after { content:")"; font-weight:400; line-height:.8; }
+
+/* Çok dilli sözler, taslak, akraba */
+.alts { font-size:15px; color:var(--muted); margin-top:2px; }
+.draftmark { display:inline-block; font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--red); border:1px solid var(--red); padding:0 6px; margin-bottom:6px; }
+.lyrcols { margin-top:clamp(28px,5vw,48px); display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); gap:28px; }
+.lyrcols .lyr { margin-top:0; }
+.lyrcols .verse.one { justify-items:start; }
+.lyrhead { font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--red); margin-bottom:12px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+.related { margin-top:36px; padding-top:14px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:8px 18px; align-items:baseline; }
+.related .rl { font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted); }
+.related a { color:var(--ink); text-decoration:none; border-bottom:1px solid var(--red); }
+@media (max-width:720px){ .lyrcols { grid-template-columns:1fr; gap:34px; } }
+
+/* Ton */
+.keybtn { min-width:48px; height:34px; display:inline-flex; align-items:center; justify-content:center; font-family:var(--font-body);
+  font-weight:700; font-size:18px; border-radius:6px; background:rgba(0,0,0,.35); border:1px solid var(--red); }
+
+/* Sözler */
+.lyr { margin-top:clamp(20px,3vw,32px); display:flex; flex-direction:column; gap:16px; font-size:calc(16px * var(--lscale)); line-height:1.5; }
+/* Tek dil: kıtalar iki sütuna akar, akorlar ekranda kalsın */
+.lyr.flow2 { display:grid; grid-template-columns:1fr 1fr; column-gap:22px; align-items:start; }
+.lyr.flow2 .fl, .lyr.flow2 .fr { display:flex; flex-direction:column; gap:18px; }
+.lyr.flow2 .verse.one { justify-items:stretch; }
+.lyr.flow2 .fl .verse { text-align:right; }
+.lyr.flow2 .fr .verse { text-align:left; }
+.verse { display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); column-gap:26px; }
+.verse.one { grid-template-columns:1fr; justify-items:center; }
+.verse[style*="--n:2"] .c0 { text-align:right; }
+.verse .tr { color:var(--muted); }
+.vhead { font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--red); padding-bottom:6px; border-bottom:1px solid var(--line); margin-bottom:4px; }
+/* Telefon / tablet: sözler iki sütun, akorlar üstte sabit */
+@media (max-width:900px){
+  .sheet { overflow:clip; }
+  .body .grid { position:sticky; top:0; z-index:4; background:rgba(14,14,14,.97); margin:0 calc(-1 * clamp(10px,3vw,36px));
+    padding:8px clamp(10px,3vw,36px) 10px; max-height:55vh; overflow-y:auto; border-bottom:1px solid var(--line); }
+}
+@media (max-width:600px){
+  .lyr { font-size:calc(13px * var(--lscale)); line-height:1.45; gap:12px; }
+  .lyr.flow2 { column-gap:12px; }
+  .lyr.flow2 .fl, .lyr.flow2 .fr { gap:12px; }
+  .verse { column-gap:12px; }
+  .vhead { font-size:10px; }
+}
+.empty { margin-top:32px; text-align:center; color:var(--muted); font-family:"IBM Plex Mono",monospace; font-size:13px; border:1px dashed var(--line); padding:14px; }
+
+/* Referans oynatıcı */
+.player { width:min(290px,100%); justify-self:end; touch-action:pan-y; user-select:none; }
+.pv-viewport { overflow:hidden; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid var(--line); }
+.pv-track { display:flex; transition:transform .3s ease; }
+.pv-slide { flex:0 0 100%; display:flex; align-items:center; gap:10px; padding:6px 16px 6px 6px; color:inherit; text-decoration:none; min-width:0; }
+.pv-play { width:36px; height:36px; border-radius:50%; background:var(--red); flex:none; display:flex; align-items:center; justify-content:center; }
+.pv-play::after { content:""; border-left:11px solid #fff; border-top:7px solid transparent; border-bottom:7px solid transparent; margin-left:3px; }
+.pv-txt { display:flex; flex-direction:column; min-width:0; line-height:1.25; }
+.pv-t { font-weight:600; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pv-s { font-family:"IBM Plex Mono",monospace; font-size:11px; opacity:.85; }
+.pv-dots { display:flex; justify-content:center; gap:7px; margin-top:8px; }
+.pv-dot { width:7px; height:7px; min-width:0; border-radius:50%; border:0; padding:0; background:rgba(255,255,255,.3); }
+.pv-dot[aria-current="true"] { background:var(--red); }
+.notfound { text-align:center; padding:60px 0; font-family:"IBM Plex Mono",monospace; }
+
+@media (max-width:860px) {
+  .toolbar { gap:8px 10px; }
+  .grp .lbl { display:none; }
+  .band { grid-template-columns:1fr; padding:14px; }
+  .band h1 { font-size:20px; }
+  .player { width:100%; justify-self:stretch; }
+  .verse { column-gap:12px; font-size:.92em; }
+}

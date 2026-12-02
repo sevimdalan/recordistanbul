@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arşiv – Record Istanbul</title>
+  <link rel="stylesheet" href="style.css?v=8">
+</head>
+<body class="archive">
+  <div class="bg"></div>
+  <div class="genres-wrap">
+    <a class="home-icon" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+    </a>
+    <nav class="genres" id="genres" lang="en"></nav>
+  </div>
+  <nav class="tagrow" id="tagrow" lang="tr"></nav>
+  <main>
+    <div class="searchrow">
+      <input id="search" type="search" data-i18n-ph="search" data-i18n-aria="search">
+      <button class="filterbtn" id="filterbtn" aria-expanded="false" data-i18n="filter"></button>
+    </div>
+    <div class="filterpanel" id="filterpanel" hidden></div>
+    <div id="list"></div>
+  </main>
+  <script src="data.enc.js?v=1"></script>
+<script src="lock.js?v=1"></script>
+<script type="text/ri" data-src="i18n.js?v=8"></script>
+  <script type="text/ri">
+    const P = new URLSearchParams(location.search);
+    const f = { dil: P.get("dil") || "all", etiket: P.get("etiket") || "", olcu: P.get("olcu") || "", makam: P.get("makam") || "", usul: P.get("usul") || "", form: P.get("form") || "" };
+    const $ = id => document.getElementById(id);
+    const low = s => String(s || "").trim().toLocaleLowerCase("tr");
+    // Arama için: vurgu ve işaretleri kaldır (ó→o, έ→ε, ü→u, ş→s, ı→i, ς→σ)
+    // Bir alanın değer(ler)i: form gibi alanlar birden fazla değer alabilir
+    // "Saba · Uşşak" gibi birleşik yazımlar ayrı değerler olarak sayılır
+    const vals = (s, k) => k === "form" ? formsOf(s) : k === "olcu" ? [String(s.meter || "").trim()].filter(Boolean) : (Array.isArray(s[k]) ? s[k] : [s[k]]).flatMap(x => String(x || "").split(/\s*[·,]\s*/)).map(low).filter(Boolean);
+    const plain = s => low(s).normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/g, "i").replace(/ς/g, "σ");
+    let script = "latin"; try { script = JSON.parse(localStorage.getItem("ri-script2")) || "latin"; } catch (e) {}
+
+    function syncURL() {
+      const q = new URLSearchParams();
+      for (const k in f) if (f[k] && !(k === "dil" && f[k] === "all")) q.set(k, f[k]);
+      history.replaceState(null, "", "songs.html" + (q.toString() ? "?" + q : ""));
+    }
+
+    // Üst çubuk (i18n.js): dil filtreleri + SET LIST, sağda EN / TR
+    const t_ = t;   // bazı döngülerde "t" başlık değişkeni olarak kullanılıyor
+    applyI18n();
+    document.title = t("archiveTitle") + " – Record Istanbul";
+    riTopBar({ active: f.dil, onPick: key => { f.dil = key; f.etiket = ""; syncURL(); render(); } });
+
+    // Parçanın listede görünen adı (seçili dile ve Greek/Latin tercihine göre)
+    function shownTitle(s) {
+      const vs = versionsOf(s);
+      const v = (f.dil !== "all" && vs.find(x => x.lang === f.dil)) || vs[0];
+      const uiT = uiTitleOf(s);
+      const t = uiT || (v.latinTitle ? v.latinTitle : (v.title || s.title));
+      const others = uiT ? [v.latinTitle].filter(x => x && x !== uiT) : vs.filter(x => x !== v).map(x => x.latinTitle ? x.latinTitle : x.title).filter(Boolean);
+      return { t, others };
+    }
+    const searchText = s => plain([s.title, ...(s.aka || []), ...Object.values(s.uiTitle || {}), ...versionsOf(s).flatMap(v => [v.title, v.latinTitle]), ...tagsOf(s), ...tagsOf(s).flatMap(bothNames), ...langsOf(s).flatMap(l => [l, LANG_NAMES.en[l], LANG_NAMES.tr[l]]), ...regionsOf(s).flatMap(r => [r, LANG_NAMES.en[r], LANG_NAMES.tr[r]]), s.makam, s.usul, ...formsOf(s).flatMap(formAllNames)].filter(Boolean).join(" "));
+
+    function render() {
+      document.querySelectorAll("#genres button").forEach(b => b.classList.toggle("active", b.dataset.key === f.dil));
+      // Dil filtresi: parçanın dili, bölgesi ya da aynı adlı etiketi (ör. enstrümantal ama "greek" etiketli) eşleşir
+      const byLang = SONGS.filter(s => f.dil === "all" || langsOf(s).includes(f.dil) || regionsOf(s).includes(f.dil) || tagsOf(s).map(low).includes(f.dil));
+
+      // İkinci satır: bu dilde kullanılan etiketler
+      const tags = [...new Set(byLang.flatMap(tagsOf).map(low))].sort((a, b) => a.localeCompare(b, "tr"));
+      const disp = {}; byLang.flatMap(tagsOf).forEach(t => { disp[low(t)] ??= t; });
+      const tr = $("tagrow");
+      tr.innerHTML = "";
+      if (tags.length) {
+        ["", ...tags].forEach(t => {
+          const b = document.createElement("button");
+          b.textContent = t ? tagName(disp[t] || t) : t_("all");
+          b.classList.toggle("active", f.etiket === t);
+          b.onclick = () => { f.etiket = t; syncURL(); render(); };
+          tr.appendChild(b);
+        });
+      }
+
+      // Filtre bölmesi: makam / usul / form
+      const groups = [["olcu", t("fMeter")], ["makam", t("fMakam")], ["usul", t("fUsul")], ["form", t("fForm")]]
+        .map(([k, label]) => [k, label, [...new Set(byLang.flatMap(s => vals(s, k)))].sort((a, b) => k === "olcu" ? (a.split("/")[1] - b.split("/")[1]) || (a.split("/")[0] - b.split("/")[0]) : a.localeCompare(b, "tr"))])
+        .filter(g => g[2].length);
+      const fp = $("filterpanel");
+      fp.innerHTML = groups.length ? "" : `<p class="fp-empty">${t("noFilters")}</p>`;
+      groups.forEach(([k, label, vals]) => {
+        const row = document.createElement("div"); row.className = "fp-row";
+        row.innerHTML = `<span class="fp-label">${label}</span>`;
+        vals.forEach(v => {
+          const b = document.createElement("button"); b.textContent = k === "form" ? formName(v, f.dil) : v;
+          b.classList.toggle("active", f[k] === v);
+          b.onclick = () => { f[k] = f[k] === v ? "" : v; syncURL(); render(); };
+          row.appendChild(b);
+        });
+        fp.appendChild(row);
+      });
+      // Tüm diller filtre bölmesinde: önce üst çubuktakiler (greek, turkish…), sonra diğerleri (italian, russian…)
+      const used = new Set(SONGS.flatMap(langsOf));
+      const regions = [...new Set(SONGS.flatMap(regionsOf))].sort();
+      const extra = [...LANGS.filter(l => used.has(l)), ...[...used].filter(l => !LANGS.includes(l)).sort(), ...regions];
+      if (extra.length) {
+        const row = document.createElement("div"); row.className = "fp-row";
+        row.innerHTML = `<span class="fp-label">${t("fLang")}</span>`;
+        extra.forEach(l => { const b = document.createElement("button"); b.textContent = langName(l); b.classList.toggle("active", f.dil === l);
+          b.onclick = () => { f.dil = f.dil === l ? "all" : l; f.etiket = ""; syncURL(); render(); }; row.appendChild(b); });
+        fp.prepend(row);
+      }
+      const nActive = ["olcu", "makam", "usul", "form"].filter(k => f[k]).length;
+      $("filterbtn").textContent = nActive ? `${t("filter")} (${nActive})` : t("filter");
+      $("filterbtn").classList.toggle("on", nActive > 0);
+
+      // Liste
+      const q = plain($("search").value);
+      const items = byLang
+        .filter(s => !f.etiket || tagsOf(s).map(low).includes(f.etiket))
+        .filter(s => ["olcu", "makam", "usul", "form"].every(k => !f[k] || vals(s, k).includes(f[k])))
+        .filter(s => !q || searchText(s).includes(q))
+        .map(s => ({ s, ...shownTitle(s) }))
+        .sort((a, b) => a.t.localeCompare(b.t, "tr"));
+      const list = $("list");
+      list.innerHTML = "";
+      if (!items.length) { list.innerHTML = `<p class="empty">${t("noSongs")}</p>`; return; }
+      let last = "";
+      items.forEach(({ s, t, others }) => {
+        const letter = t[0].toLocaleUpperCase("tr");
+        if (letter !== last) { const h = document.createElement("div"); h.className = "letter"; h.textContent = letter; list.appendChild(h); last = letter; }
+        const a = document.createElement("a");
+        a.className = "song"; a.href = "song.html?id=" + encodeURIComponent(s.id);
+        a.innerHTML = `<span class="title"><span class="t"></span><span class="alt"></span></span><span class="meta"></span>`;
+        a.querySelector(".t").textContent = t;
+        a.querySelector(".alt").textContent = others.length ? others.join(" / ") : "";
+        const meta = a.querySelector(".meta");
+        meta.textContent = [...regionsOf(s).map(langName), ...tagsOf(s).map(tagName)].join(" · ") || (langsOf(s).includes("instrumental") ? tagName("instrumental") : "");
+        if (s.draft) { const d = document.createElement("span"); d.className = "draft"; d.textContent = t_("draft"); meta.prepend(d); }
+        list.appendChild(a);
+      });
+    }
+
+    $("search").oninput = render;
+    $("filterbtn").onclick = () => { const p = $("filterpanel"); p.hidden = !p.hidden; $("filterbtn").setAttribute("aria-expanded", !p.hidden); };
+    if (f.olcu || f.makam || f.usul || f.form) { $("filterpanel").hidden = false; }
+    render();
+  </script>
+</body>
+</html>

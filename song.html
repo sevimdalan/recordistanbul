@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Record Istanbul</title>
+<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="sheet.css?v=16">
+</head>
+<body class="archive">
+  <div class="bg"></div>
+  <div class="genres-wrap">
+    <a class="home-icon" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+    </a>
+    <nav class="genres" id="genres" lang="en"></nav>
+  </div>
+
+  <div class="sp">
+    <div class="toolbar" id="toolbar" role="toolbar" data-i18n-aria="viewSettings">
+      <div class="grp">
+        <button class="btn" id="tDown" data-i18n-title="semiDown">−</button>
+        <span class="keybtn" id="keybtn"></span>
+        <button class="btn" id="tUp" data-i18n-title="semiUp">+</button>
+      </div>
+      <div class="grp">
+        <button class="btn" id="cDown" data-i18n-title="chordsSmaller">♪−</button>
+        <button class="btn" id="cUp" data-i18n-title="chordsBigger">♪+</button>
+      </div>
+      <div class="grp">
+        <button class="btn" id="fDown" data-i18n-title="lyricsSmaller">A−</button>
+        <button class="btn" id="fUp" data-i18n-title="lyricsBigger">A+</button>
+      </div>
+      <div class="grp" id="langGrp" hidden></div>
+      <div class="grp" id="scriptGrp" hidden>
+        <button class="btn" id="sLatin" aria-pressed="true" data-i18n="sLatin"></button>
+        <button class="btn" id="sGreek" aria-pressed="false" data-i18n="sGreek"></button>
+        <button class="btn" id="sBoth" aria-pressed="false" data-i18n="sBoth"></button>
+      </div>
+    </div>
+    <div id="view"></div>
+  </div>
+
+<script src="data.enc.js?v=1"></script>
+<script src="lock.js?v=1"></script>
+<script type="text/ri" data-src="i18n.js?v=8"></script>
+<script type="text/ri">
+/* ---------- Üst çubuk: türler ---------- */
+applyI18n();
+riTopBar();
+
+</script>
+<script type="text/ri" data-src="sheet.js?v=14"></script>
+<script type="text/ri">
+state.id=new URLSearchParams(location.search).get("id");
+const $=id=>document.getElementById(id);
+const song=SONGS.find(s=>s.id===state.id);
+
+function render(){
+  if(!song){$("toolbar").hidden=true;$("view").innerHTML=`<p class="notfound">${window.t("notFound")} <a href="songs.html" style="color:var(--red)">${window.t("backToList")}</a></p>`;return;}
+  const t=state.shifts[song.id]||0, out=sheetHTML(song,t);
+  $("keybtn").textContent=out.key;
+  $("view").innerHTML=out.html;
+  // Akorlar çok küçülüyorsa uzun satırları ikiye böl ve yeniden çiz
+  if(fitGrid()<0.75&&!state.split){state.split=true;render();return;}
+  document.title=(uiTitleOf(song)||state.script==="latin"&&versionsOf(song)[0].lang!=="instrumental"&&versionsOf(song)[0].latinTitle||song.title)+" – Record Istanbul";
+}
+function applyView(){
+  const sz=song&&state.sizes[song.id]||{c:1,l:1};
+  document.querySelector(".sp").style.setProperty("--cscale",sz.c);
+  document.querySelector(".sp").style.setProperty("--lscale",sz.l);
+  fitGrid();
+  const latV=song?versionsOf(song).find(v=>v.lang!=="instrumental"&&v.latin&&!state.hiddenLangs.includes(v.lang)):null;
+  $("scriptGrp").hidden=!latV;
+  if(latV)$("sGreek").textContent={greek:t("sGreek"),russian:"Кирилл."}[latV.lang]||t("sOrig");
+  const lv=song?versionsOf(song).filter(v=>v.lang!=="instrumental"):[];
+  const g=$("langGrp"); g.hidden=lv.length<2;
+  if(lv.length>1){
+    const CODE={greek:"GR",turkish:"TR",english:"EN",yiddish:"YI",ladino:"LAD",armenian:"HY",bulgarian:"BG",romanian:"RO",russian:"RU",italian:"IT",romani:"ROM"};
+    g.innerHTML=lv.map(v=>`<button class="btn" data-lang="${esc(v.lang)}" aria-pressed="${!state.hiddenLangs.includes(v.lang)}">${CODE[v.lang]||esc(v.lang.slice(0,2).toUpperCase())}</button>`).join("");
+  }
+  ["latin","greek","both"].forEach(m=>$("s"+m[0].toUpperCase()+m.slice(1)).setAttribute("aria-pressed",state.script===m));
+}
+function shift(d){let t=(state.shifts[song.id]||0)+d;t=((t%12)+12)%12;if(t>6)t-=12;state.shifts[song.id]=t;store.set("shifts",state.shifts);render();}
+$("tUp").onclick=()=>shift(1);
+$("tDown").onclick=()=>shift(-1);
+// Akor ve söz boyutu ayrı ayrı, her parça için ayrı hatırlanır
+function resize(k,d){
+  const sz={c:1,l:1,...(state.sizes[song.id]||{})};
+  sz[k]=Math.min(1.8,Math.max(.5,+(sz[k]+d).toFixed(2)));
+  state.sizes[song.id]=sz; store.set("sizes",state.sizes); applyView();
+}
+$("cUp").onclick=()=>resize("c",.1);
+$("cDown").onclick=()=>resize("c",-.1);
+$("fUp").onclick=()=>resize("l",.1);
+$("fDown").onclick=()=>resize("l",-.1);
+$("langGrp").onclick=e=>{const b=e.target.closest("[data-lang]");if(!b)return;const l=b.dataset.lang,H=state.hiddenLangs;
+  const total=versionsOf(song).filter(v=>v.lang!=="instrumental").length;
+  if(H.includes(l))H.splice(H.indexOf(l),1);else if(total-H.length>1)H.push(l);
+  applyView();render();};
+["latin","greek","both"].forEach(m=>{$("s"+m[0].toUpperCase()+m.slice(1)).onclick=()=>{state.script=m;store.set("script2",m);applyView();render();};});
+
+/* Referans kaydırma */
+function setRef(pl,i){
+  const n=+pl.dataset.n; i=(i+n)%n;
+  pl.querySelector(".pv-track").style.transform=`translateX(${-i*100}%)`;
+  pl.querySelectorAll(".pv-dot").forEach((d,j)=>d.setAttribute("aria-current",j===i));
+  pl.querySelectorAll(".pv-slide").forEach((a,j)=>a.tabIndex=j===i?0:-1);
+  pl.dataset.i=i;
+}
+$("view").addEventListener("click",e=>{const dot=e.target.closest(".pv-dot");if(dot)setRef(dot.closest(".player"),+dot.dataset.ref);});
+let swipe=null;
+$("view").addEventListener("pointerdown",e=>{const pl=e.target.closest(".player");if(pl&&+pl.dataset.n>1)swipe={pl,x:e.clientX};});
+$("view").addEventListener("pointerup",e=>{if(!swipe)return;const dx=e.clientX-swipe.x;if(Math.abs(dx)>35){setRef(swipe.pl,(+swipe.pl.dataset.i||0)+(dx<0?1:-1));swipe={moved:true};}else swipe=null;});
+$("view").addEventListener("click",e=>{if(swipe&&swipe.moved&&e.target.closest(".pv-slide"))e.preventDefault();swipe=null;},true);
+let lastNarrow=window.innerWidth<720;
+window.addEventListener("resize",()=>{const n=window.innerWidth<720;if(n!==lastNarrow){lastNarrow=n;state.split=false;render();}else fitGrid();});
+applyView(); render();
+</script>
+</body>
+</html>

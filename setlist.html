@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Setlist – Record Istanbul</title>
+<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="sheet.css?v=16">
+<style>
+/* ===== Set list ===== */
+.sl-head { text-align:center; margin:8px 0 18px; }
+.sl-head h1 { font-family:"Big Shoulders Display",sans-serif; font-weight:900; font-size:clamp(34px,6vw,56px); line-height:.9; color:var(--red); letter-spacing:.01em; }
+.editor { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; background:rgba(8,8,8,.72);
+  -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); border:1px solid var(--line); padding:18px; margin-bottom:26px; }
+.editor label { display:block; font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--muted); margin-bottom:6px; letter-spacing:.04em; }
+.editor input, .editor textarea { width:100%; background:rgba(0,0,0,.45); color:#fff; border:1px solid var(--line); border-radius:6px;
+  font-family:"DM Sans",sans-serif; font-size:15px; padding:9px 11px; outline:none; }
+.editor input:focus, .editor textarea:focus { border-color:var(--red); }
+.editor textarea { min-height:320px; resize:vertical; line-height:1.55; font-family:"IBM Plex Mono",monospace; font-size:14px; }
+.editor .namerow { margin-bottom:12px; }
+.match { list-style:none; font-size:14.5px; line-height:1.35; max-height:400px; overflow:auto; }
+.match li { display:flex; gap:10px; align-items:baseline; padding:5px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+.match .n { font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--red); min-width:22px; text-align:right; }
+.match .t { flex:1; min-width:0; }
+.match .q { font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:45%; }
+.match li.sec { border-bottom:none; padding-top:14px; }
+.match li.sec .t { font-family:"IBM Plex Mono",monospace; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--red); }
+.match li.sec .q { color:rgba(255,255,255,.35); }
+.match .hint { display:block; font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:rgba(255,255,255,.4); margin-top:2px; }
+.match .emptyhint { color:var(--muted); font-family:"IBM Plex Mono",monospace; font-size:12px; line-height:1.7; border:none; display:block; }
+.actions { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.actions .sp1 { flex:1; }
+.saved { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; }
+.saved .lbl { font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--muted); margin-right:4px; }
+.chip { display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:999px; overflow:hidden; font-size:13px; }
+.chip button { background:none; border:none; padding:4px 10px; }
+.chip button.x { padding:4px 9px 4px 2px; color:var(--muted); }
+.chip button:hover { color:var(--red); }
+.btn.red { background:var(--red); border-color:var(--red); color:#fff; }
+.itools { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:center; padding:2px 0 10px; }
+.itools .keybtn.set { background:var(--red); color:#fff; }
+.btn.ghost { background:none; color:var(--muted); }
+.match .hint.opt { color:var(--red); opacity:.85; }
+.part + .part { margin-top:22px; }
+.item.medley .part + .part .sheet { border-top:2px solid var(--red); }
+b.plus { color:var(--red); font-weight:700; margin:0 .15em; }
+.match .hint.warn { color:#f0a500; }
+/* Sahne sayfası (sıra listesi) */
+.cover { background:rgba(8,8,8,.72); border:1px solid var(--line); padding:28px clamp(16px,4vw,40px) 34px; margin-bottom:26px; }
+.cover h2 { font-family:"Big Shoulders Display",sans-serif; font-weight:900; font-size:clamp(30px,5vw,46px); color:var(--red); line-height:.95; text-transform:uppercase; }
+.cover .date { font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted); margin-top:6px; }
+.cover ol { list-style:none; margin-top:20px; columns:2; column-gap:40px; }
+.cover li { break-inside:avoid; display:flex; gap:12px; align-items:baseline; padding:4px 0; font-size:19px; font-weight:600; }
+.cover li .n { font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--red); min-width:22px; text-align:right; font-weight:500; }
+.cover li .k { margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted); font-weight:400; }
+.cover li.sec { font-family:"IBM Plex Mono",monospace; font-size:12px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--red); padding-top:16px; }
+.divider { text-align:center; font-family:"IBM Plex Mono",monospace; font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--red); margin:34px 0 18px; display:flex; align-items:center; gap:14px; }
+.divider::before, .divider::after { content:""; flex:1; height:1px; background:var(--red); opacity:.6; }
+.item { margin-bottom:26px; }
+.item .pos { font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--red); margin:0 0 6px 2px; }
+.item .band h1 a { color:inherit; text-decoration:none; }
+#out .body .grid { position:static; max-height:none; overflow:visible; margin:0; padding:0; background:none; border:none; }
+@media (max-width:760px){ .editor { grid-template-columns:1fr; } .cover ol { columns:1; } .editor textarea { min-height:220px; } }
+
+/* PDF / yazdırma: beyaz kağıt, siyah yazı, her şarkı yeni sayfada */
+body.pdf #out { width:720px; margin:0 auto; }
+@page { size:A4; margin:12mm 12mm 14mm; }
+@media print {
+  html, body.archive { background:#fff !important; color:#000; }
+  .bg, .genres-wrap, .sl-head, .editor, .player, .pos, .itools { display:none !important; }
+  .sp { max-width:none; padding:0; --ink:#000; --muted:#555; --line:#ccc; --label:var(--red); color:#000; }
+  body.pdf #out { width:auto; }
+  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; text-shadow:none !important; }
+  .cover, .sheet { background:none !important; border:none !important; -webkit-backdrop-filter:none; backdrop-filter:none; padding-left:0; padding-right:0; }
+  .cover { margin:0; }
+  .item { break-before:page; margin:0; }
+  .divider { margin:0 0 10px; }
+  .band { grid-template-columns:1fr; padding:0 0 10px; border-bottom:1.5px solid #000; }
+  .metaline .meter { background:#eee; }
+  .beats { color:#444; }
+  .body { padding:18px 0 0; }
+  .row, .verse, .cover li { break-inside:avoid; }
+  .part + .part { margin-top:9mm; }
+  .item.medley .part + .part .sheet { border-top:1.5px dashed #999 !important; padding-top:5mm; }
+  .band { break-after:avoid; }
+  .item.medley .part { break-inside:avoid; }
+  .item.medley .grid { font-size:calc(16px * var(--cscale)) !important; }
+  .item.medley .lyr { font-size:calc(12.5px * var(--lscale)); line-height:1.32; gap:8px; margin-top:12px; }
+  .item.medley .band { padding-bottom:6px; }
+  .item.medley .metaline { margin-top:4px; }
+  .item.medley .body { padding-top:10px; }
+  .item.medley .gridin { gap:6px; }
+  .sheet { overflow:visible !important; }
+}
+</style>
+</head>
+<body class="archive">
+  <div class="bg"></div>
+  <div class="genres-wrap">
+    <a class="home-icon" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+    </a>
+    <nav class="genres" id="genres" lang="en"></nav>
+  </div>
+
+  <div class="sp">
+    <div class="sl-head"><h1 id="slHead"></h1></div>
+
+    <section class="editor" data-i18n-aria="slEditor">
+      <div>
+        <div class="namerow">
+          <label for="slName" data-i18n="slName"></label>
+          <input id="slName" data-i18n-ph="slNamePh" autocomplete="off">
+        </div>
+        <label for="slText" data-i18n="slOrder"></label>
+        <textarea id="slText" spellcheck="false" data-i18n-ph="slPh"></textarea>
+      </div>
+      <div>
+        <label data-i18n="slMatched"></label>
+        <ul class="match" id="match"></ul>
+      </div>
+      <div class="actions">
+        <div class="grp" id="scriptGrp">
+          <button class="btn" id="sLatin" data-i18n="sLatin"></button>
+          <button class="btn" id="sGreek" data-i18n="sOrig"></button>
+          <button class="btn" id="sBoth" data-i18n="sBoth"></button>
+        </div>
+        <span class="sp1"></span>
+        <button class="btn" id="bSave" data-i18n="save"></button>
+        <button class="btn" id="bLink" data-i18n="copyLink"></button>
+        <button class="btn red" id="bPdf">PDF</button>
+      </div>
+      <div class="saved" id="saved"></div>
+    </section>
+
+    <div id="out"></div>
+  </div>
+
+<script src="data.enc.js?v=1"></script>
+<script src="lock.js?v=1"></script>
+<script type="text/ri" data-src="i18n.js?v=8"></script>
+<script type="text/ri" data-src="sheet.js?v=14"></script>
+<script type="text/ri">
+const $=id=>document.getElementById(id);
+/* Üst çubuk + arayüz dili (i18n.js) */
+applyI18n(); $("slHead").textContent="SETLIST"; document.title="Setlist – Record Istanbul";
+riTopBar({active:"setlist"});
+
+/* ---------- Eşleştirme: aksan, büyük/küçük harf, kesme işareti fark etmez ---------- */
+const norm=s=>String(s||"").toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu,"")
+  .replace(/ı/g,"i").replace(/ς/g,"σ").replace(/['’`´\-]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const NAMES=SONGS.map(s=>{
+  const names=[s.title,s.latinTitle,...(s.aka||[]),...Object.values(s.uiTitle||{}),...versionsOf(s).flatMap(v=>[v.title,v.latinTitle])]
+    .filter(Boolean).map(o=>({o,n:norm(o)})).filter(x=>x.n);
+  names.push({o:"",n:norm(s.id.replace(/-/g," "))});
+  return {s,names};
+});
+function score(q,name){
+  if(name===q)return 100;
+  if(name.startsWith(q))return 85-Math.min(10,(name.length-q.length)/4);
+  if(q.startsWith(name)&&name.length>=4)return 70;
+  if(name.includes(q)&&q.length>=3)return 62;
+  const qt=q.split(" "), nt=name.split(" ");
+  if(qt.every(t=>nt.some(w=>w.startsWith(t))))return 55;
+  return 0;
+}
+function findSong(line){
+  const q=norm(line); if(q.length<2)return null;
+  let best=null;
+  for(const e of NAMES)for(const x of e.names){const sc=score(q,x.n);if(sc&&(!best||sc>best.sc))best={s:e.s,sc,o:x.o};}
+  return best&&best.sc>=55?best:null;
+}
+// "1- Aman Katerina", "2) Üsküdar", "3. Beykoz" → numarayı at
+const stripNum=l=>l.replace(/^\s*\d+\s*[-.):]*\s*/,"").trim();
+
+/* ---------- Parça başına ayarlar: satır sonunda "|" işaretinden sonra ----------
+   ör.  "3- Kalogria | Dm GR orijinal akor:1.2 söz:0.9"
+   Dm → ton · GR TR … → gösterilecek sözler · latin / orijinal / both → yazı · akor: söz: → boyut */
+const CODE={greek:"GR",turkish:"TR",english:"EN",yiddish:"YI",ladino:"LAD",armenian:"HY",bulgarian:"BG",romanian:"RO",russian:"RU",italian:"IT",romani:"ROM"};
+const codeOf=l=>CODE[l]||l.slice(0,2).toUpperCase();
+const SCRIPTS={latin:"latin",orijinal:"greek",original:"greek",greek:"greek",yunanca:"greek",both:"both",ikisi:"both","i̇kisi":"both"};
+function parseOpts(str){
+  const o={};
+  String(str||"").split(/[\s,]+/).filter(Boolean).forEach(tk=>{
+    const low=tk.toLocaleLowerCase("tr");
+    if(/^[A-G](#|b|♯|♭)?m?$/.test(tk))o.key=tk.replace(/♯/g,"#").replace(/♭/g,"b");
+    else if(SCRIPTS[low])o.script=SCRIPTS[low];
+    else if(/^(akor|chords?):\d/.test(low))o.c=parseFloat(low.split(":")[1]);
+    else if(/^(s[öo]z|lyrics?):\d/.test(low))o.l=parseFloat(low.split(":")[1]);
+    else if(/^[A-Z]{2,3}$/.test(tk))(o.langs=o.langs||[]).push(tk);
+  });
+  return o;
+}
+function optsText(o){
+  const t=[];
+  if(o.key)t.push(o.key);
+  if(o.langs&&o.langs.length)t.push(...o.langs);
+  if(o.script)t.push(o.script==="greek"?I18N[UI_LANG].optOrig:o.script);
+  if(o.c&&o.c!==1)t.push(I18N[UI_LANG].optChord+o.c);
+  if(o.l&&o.l!==1)t.push(I18N[UI_LANG].optLyr+o.l);
+  return t.join(" ");
+}
+function parseSet(text){
+  const out=[];
+  text.split("\n").forEach((raw,li)=>{
+    const l=raw.trim(); if(!l)return;
+    const nm=stripNum(l.split("|")[0]);
+    if(!nm)return;
+    if(/^#/.test(nm)){out.push({sec:nm.replace(/^#+\s*/,""),raw:l,li});return;}
+    // "Üsküdar + Frango" → peşpeşe çalınan parçalar, PDF'te aynı sayfada
+    const parts=l.split("+").map(seg=>{
+      const bar=seg.indexOf("|");
+      const head=(bar>=0?seg.slice(0,bar):seg).trim();
+      const name=stripNum(head), m=name?findSong(name):null;
+      return {head,name,m,o:bar>=0?parseOpts(seg.slice(bar+1)):{}};
+    });
+    if(!parts.some(p=>p.m)){out.push({sec:nm,raw:l,li});return;}
+    const miss=parts.filter(p=>!p.m&&p.name).map(p=>p.name);
+    parts.forEach((p,pi)=>{if(p.m)out.push({s:p.m.s,via:p.m.o,raw:l,li,pi,head:p.head,o:p.o,line:parts,miss});});
+  });
+  return out;
+}
+// Ayar değişince textarea'daki o satırı yeniden yaz (kayıt ve link ayarları da taşır)
+function writeOpts(it){
+  const L=$("slText").value.split("\n");
+  it.line[it.pi].o=it.o;
+  L[it.li]=it.line.map(p=>{const ot=optsText(p.o||{});return p.head+(ot?" | "+ot:"");}).join(" + ");
+  $("slText").value=L.join("\n");
+  const y=window.scrollY; refresh(); window.scrollTo(0,y);
+}
+// Aynı satırdaki parçaları bir araya topla
+function groups(){
+  const g=[];
+  items.forEach((it,ix)=>{
+    if(it.sec){g.push({sec:it.sec});return;}
+    const last=g[g.length-1];
+    if(last&&last.parts&&last.li===it.li)last.parts.push({it,ix}); else g.push({li:it.li,parts:[{it,ix}],miss:it.miss});
+  });
+  return g;
+}
+
+/* ---------- Görünen ad ---------- */
+// Yazdığın ad hangi başlığa uyduysa o görünür (Üsküdar → Üsküdar'a Gider İken); yoksa sitedeki ad
+function itemTitle(it){
+  const s=it.s, vs=versionsOf(s), scr=(it.o&&it.o.script)||state.script;
+  const uiT=uiTitleOf(s); if(uiT)return uiT;
+  if(it.via){
+    const v=vs.find(v=>v.title===it.via||v.latinTitle===it.via);
+    if(v&&v.lang!=="instrumental"&&v.latinTitle&&scr!=="greek")return v.latinTitle;
+    if(v&&v.lang!=="instrumental"&&v.title===it.via&&v.latinTitle&&scr==="greek")return v.title;
+    if(!v||v.lang==="turkish"||(s.aka||[]).includes(it.via))return it.via;
+  }
+  const v=vs[0];
+  if(v.lang==="instrumental")return v.latinTitle||s.title;
+  return (scr!=="greek"&&v.latinTitle)?v.latinTitle:(v.title||s.title);
+}
+const lyricLangs=s=>versionsOf(s).filter(v=>v.lang!=="instrumental").map(v=>v.lang);
+const hasLatin=s=>versionsOf(s).some(v=>v.lang!=="instrumental"&&v.latin);
+// Parçayı kendi ayarlarıyla çiz (ton, diller, yazı) — genel ayarlar sonra geri gelir
+function itemSheet(it,split){
+  const s=it.s, o=it.o||{}, keep={script:state.script,hidden:state.hiddenLangs,split:state.split};
+  if(o.script)state.script=o.script;
+  const ll=lyricLangs(s);
+  let hid=o.langs&&o.langs.length?ll.filter(l=>!o.langs.includes(codeOf(l))):[];
+  if(hid.length>=ll.length)hid=[];
+  state.hiddenLangs=hid; state.split=!!split;
+  const out=sheetHTML(s,state.shifts[s.id]||0,o.key?o.key.replace(/m$/,""):null);
+  state.script=keep.script; state.hiddenLangs=keep.hidden; state.split=keep.split;
+  out.key=out.key.replace(/♯/g,"#").replace(/♭/g,"b")+(parseKey(s.key).mode==="m"?"m":"");
+  out.html=out.html.replace(/<h1>(.*?)<\/h1>/,`<h1><a href="song.html?id=${encodeURIComponent(s.id)}">$1</a></h1>`);
+  return out;
+}
+const niceKey=k=>k.replace(/#/g,"♯").replace(/(?<=^[A-G])b/,"♭");
+function optsSummary(o){
+  const t=[];
+  if(o.key)t.push(niceKey(o.key));
+  if(o.langs&&o.langs.length)t.push(o.langs.join("+"));
+  if(o.script)t.push(o.script==="greek"?I18N[UI_LANG].optOrig:o.script);
+  if((o.c&&o.c!==1)||(o.l&&o.l!==1))t.push(I18N[UI_LANG].size);
+  return t.join(" · ");
+}
+
+/* ---------- Çizim ---------- */
+let items=[];
+function renderMatch(){
+  const ul=$("match");
+  if(!items.length){ul.innerHTML=`<li class="emptyhint">${t("emptyHint")}</li>`;return;}
+  let n=0;
+  ul.innerHTML=groups().map(g=>{
+    if(g.sec){n=0;return `<li class="sec"><span class="n"></span><span class="t">${esc(g.sec)}<span class="hint">${t("headingHint")}</span></span></li>`;}
+    n++;
+    const sm=g.parts.map(p=>optsSummary(p.it.o||{})).filter(Boolean).join(" / ");
+    const miss=g.miss&&g.miss.length?`<span class="hint warn">${t("notFoundList")} ${esc(g.miss.join(", "))}</span>`:"";
+    return `<li><span class="n">${n}</span><span class="t">${g.parts.map(p=>esc(itemTitle(p.it))).join(` <b class="plus">+</b> `)}${sm?`<span class="hint opt">${esc(sm)}</span>`:""}${miss}</span><span class="q">${esc(stripNum(g.parts[0].it.raw.split("|")[0]))}</span></li>`;
+  }).join("");
+}
+function toolsHTML(it,ix,key){
+  const s=it.s, o=it.o||{}, ll=lyricLangs(s), shown=o.langs&&o.langs.length?o.langs:ll.map(codeOf);
+  const scr=o.script||state.script;
+  return `<div class="itools" data-ix="${ix}">
+    <div class="grp"><button class="btn" data-a="k-" aria-label="${t("semiDown")}" title="${t("semiDown")}">−</button><span class="keybtn${o.key?" set":""}">${esc(niceKey(key))}</span><button class="btn" data-a="k+" aria-label="${t("semiUp")}" title="${t("semiUp")}">+</button></div>
+    ${ll.length>1?`<div class="grp">${ll.map(l=>`<button class="btn" data-a="lang" data-l="${codeOf(l)}" aria-pressed="${shown.includes(codeOf(l))}">${codeOf(l)}</button>`).join("")}</div>`:""}
+    ${hasLatin(s)?`<div class="grp">${[["latin",t("sLatin")],["greek",t("sOrig")],["both",t("sBoth")]].map(([m,t])=>`<button class="btn" data-a="scr" data-m="${m}" aria-pressed="${scr===m}">${t}</button>`).join("")}</div>`:""}
+    <div class="grp"><button class="btn" data-a="c-" title="${t("chordsSmaller")}">♪−</button><button class="btn" data-a="c+" title="${t("chordsBigger")}">♪+</button><button class="btn" data-a="l-" title="${t("lyricsSmaller")}">A−</button><button class="btn" data-a="l+" title="${t("lyricsBigger")}">A+</button></div>
+    ${optsText(o)?`<button class="btn ghost" data-a="reset" title="${t("resetTitle")}">${t("reset")}</button>`:""}
+  </div>`;
+}
+function renderOut(){
+  const out=$("out");
+  if(!items.some(i=>i.s)){out.innerHTML="";return;}
+  const name=$("slName").value.trim(), G=groups();
+  const sheets=items.map(it=>it.s?itemSheet(it):null);
+  const total=G.filter(g=>g.parts).length, songs=items.filter(i=>i.s).length;
+  let n=0, pos=0;
+  const cover=`<section class="cover"><h2>${esc(name||"Setlist")}</h2><div class="date">${esc(new Date().toLocaleDateString(t("dateLocale"),{day:"numeric",month:"long",year:"numeric"}))} · ${t("pieces",songs)}</div><ol>${G.map(g=>{
+    if(g.sec){n=0;return `<li class="sec">${esc(g.sec)}</li>`;}
+    n++;
+    const k=g.parts.map(({it,ix})=>{const o=it.o||{};return [niceKey(sheets[ix].key),g.parts.length>1?"":it.s.meter,o.langs&&o.langs.length?o.langs.join("+"):""].filter(Boolean).join(" · ");}).join(" / ");
+    return `<li><span class="n">${n}</span><span>${g.parts.map(({it})=>esc(itemTitle(it))).join(` <b class="plus">+</b> `)}</span><span class="k">${esc(k)}</span></li>`;
+  }).join("")}</ol></section>`;
+  let pendingSec=""; n=0;
+  const body=G.map(g=>{
+    if(g.sec){n=0;pendingSec=g.sec;return "";}
+    n++; pos++;
+    const div=pendingSec?`<div class="divider">${esc(pendingSec)}</div>`:""; pendingSec="";
+    const parts=g.parts.map(({it,ix})=>{
+      const o=it.o||{}, sz=state.sizes[it.s.id]||{};
+      const c=o.c||sz.c||1, l=o.l||sz.l||1;
+      return `<div class="part" data-ix="${ix}" style="--cscale:${c};--lscale:${l}">${toolsHTML(it,ix,sheets[ix].key)}${sheets[ix].html}</div>`;
+    }).join("");
+    return `<div class="item${g.parts.length>1?" medley":""}">${div}<div class="pos">${n} · ${pos}/${total}${g.parts.length>1?" · "+t("medley"):""}</div>${parts}</div>`;
+  }).join("");
+  out.innerHTML=cover+body;
+  // Sığmayan uzun satırları o parça için ikiye böl
+  out.querySelectorAll(".part").forEach(el=>{
+    if(fitGrid(el)<(document.body.classList.contains("pdf")?0.6:0.75)){
+      el.querySelector(".sheet").outerHTML=itemSheet(items[+el.dataset.ix],true).html; fitGrid(el);
+    }
+  });
+}
+/* Parça üstündeki ayar düğmeleri */
+$("out").addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]"); if(!b)return;
+  const ix=+b.closest(".itools").dataset.ix, it=items[ix], s=it.s, o=it.o=it.o||{};
+  const a=b.dataset.a;
+  if(a==="k-"||a==="k+"){
+    const cur=itemSheet(it).key, minor=/m$/.test(cur), root=cur.replace(/m$/,"");
+    const pc=(parseNote(root).pc+(a==="k+"?1:-1)+12)%12;
+    o.key=(minor?MIN:MAJ)[pc]+(minor?"m":"");
+  }else if(a==="lang"){
+    const ll=lyricLangs(s).map(codeOf); let sh=o.langs&&o.langs.length?[...o.langs]:[...ll];
+    const c=b.dataset.l;
+    if(sh.includes(c)){if(sh.length>1)sh=sh.filter(x=>x!==c);}else sh.push(c);
+    sh=ll.filter(x=>sh.includes(x));
+    if(sh.length===ll.length)delete o.langs; else o.langs=sh;
+  }else if(a==="scr"){
+    o.script=b.dataset.m;
+  }else if(/^[cl][-+]$/.test(a)){
+    const k=a[0], sz=state.sizes[s.id]||{};
+    const v=Math.min(1.8,Math.max(.5,+((o[k]||sz[k]||1)+(a[1]==="+"?.1:-.1)).toFixed(2)));
+    o[k]=v;
+  }else if(a==="reset"){it.o={};}
+  writeOpts(it);
+});
+function refresh(){
+  items=parseSet($("slText").value);
+  renderMatch(); renderOut(); syncURL();
+  ["latin","greek","both"].forEach(m=>$("s"+m[0].toUpperCase()+m.slice(1)).setAttribute("aria-pressed",state.script===m));
+}
+
+/* ---------- Adres, kayıt ---------- */
+function syncURL(){
+  const p=new URLSearchParams();
+  const nm=$("slName").value.trim(), tx=$("slText").value.trim();
+  if(nm)p.set("ad",nm); if(tx)p.set("liste",tx);
+  history.replaceState(null,"",location.pathname+(p.toString()?"?"+p:""));
+}
+const saved=()=>store.get("setlists",[]);
+function renderSaved(){
+  const L=saved();
+  $("saved").innerHTML=L.length?`<span class="lbl">${t("saved")}</span>`+L.map((x,i)=>`<span class="chip"><button data-open="${i}">${esc(x.name||t("untitled"))}</button><button class="x" data-del="${i}" aria-label="${t("del")}" title="${t("del")}">×</button></span>`).join(""):"";
+}
+$("saved").onclick=e=>{
+  const o=e.target.closest("[data-open]"), d=e.target.closest("[data-del]"), L=saved();
+  if(o){const x=L[+o.dataset.open];$("slName").value=x.name||"";$("slText").value=x.text||"";refresh();}
+  if(d){const x=L[+d.dataset.del];if(confirm(t("confirmDel",x.name||t("untitled")))){L.splice(+d.dataset.del,1);store.set("setlists",L);renderSaved();}}
+};
+$("bSave").onclick=()=>{
+  const name=$("slName").value.trim()||new Date().toLocaleDateString(t("dateLocale")), text=$("slText").value;
+  const L=saved().filter(x=>x.name!==name); L.unshift({name,text,t:Date.now()}); store.set("setlists",L);
+  $("slName").value=name; renderSaved(); flash($("bSave"),t("savedFlash"));
+};
+$("bLink").onclick=async()=>{
+  syncURL();
+  try{await navigator.clipboard.writeText(location.href);flash($("bLink"),t("copied"));}
+  catch(e){prompt(t("copyThis"),location.href);}
+};
+function flash(b,t){const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1400);}
+
+/* ---------- PDF: tarayıcının yazdır → PDF olarak kaydet ---------- */
+$("bPdf").onclick=()=>{
+  if(!items.some(i=>i.s)){alert(t("addFirst"));return;}
+  document.body.classList.add("pdf"); renderOut();
+  const tt=document.title; document.title=($("slName").value.trim()||"Setlist")+" – Record Istanbul";
+  setTimeout(()=>{window.print();},60);
+  const done=()=>{document.body.classList.remove("pdf");document.title=tt;renderOut();window.removeEventListener("afterprint",done);};
+  window.addEventListener("afterprint",done);
+};
+
+["latin","greek","both"].forEach(m=>{$("s"+m[0].toUpperCase()+m.slice(1)).onclick=()=>{state.script=m;store.set("script2",m);refresh();};});
+let tm=null;
+$("slText").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(refresh,250);});
+$("slName").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(refresh,250);});
+let lastW=window.innerWidth;
+window.addEventListener("resize",()=>{if(Math.abs(window.innerWidth-lastW)>40){lastW=window.innerWidth;renderOut();}});
+
+/* Başlangıç: adresteki liste, yoksa son kayıt */
+(function(){
+  const P=new URLSearchParams(location.search);
+  if(P.get("liste")||P.get("ad")){$("slName").value=P.get("ad")||"";$("slText").value=P.get("liste")||"";}
+  renderSaved(); refresh();
+})();
+</script>
+</body>
+</html>
