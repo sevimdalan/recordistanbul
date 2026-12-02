@@ -164,7 +164,7 @@ function sheetHTML(s,t,asRoot){
       }).join("");
       return `<span class="bar${i.meter?" hasmeter":""}">${i.volta?`<span class="volta"><span>${i.volta}.</span></span>`:""}${i.meter?`<span class="barmeter" title="${esc(i.meter)}">${esc(i.meter).split("/").map(x=>`<b>${x}</b>`).join("")}</span>`:""}${cells}</span>`;
     }).join("");
-    const lab=first&&r.lab?`<div class="seclab${r.box?" box":""}">${r.box?esc(r.lab):(m=>m?esc(secLabel(m[1],s))+`<span class="lt">${m[2]}</span>`:esc(secLabel(r.lab,s)))(r.lab.match(/^(.+)\s([A-Z])$/))}</div>`:"";
+    const lab=first&&r.lab?`<div class="seclab${r.box?" box":""}">${r.box?esc(r.lab):(m=>m?esc(secLabel(m[1],s))+`<span class="lt">${m[2]}</span>`:esc(secLabel(r.lab,s)))(r.lab.match(/^(.+)\s([A-Z]|[IVX]+)$/))}</div>`:"";
     return `<div class="row">${lab}<div class="rowline"><div class="bars" style="width:${nBars(items)/maxBars*100}%">${inner}</div><span class="suf">${last?esc(r.suf):""}</span></div></div>`;
   }).join("");
   const gridW=maxBars*barW;
