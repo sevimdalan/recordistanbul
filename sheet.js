@@ -213,13 +213,14 @@ function sheetHTML(s,t,asRoot){
   const form=formsOf(s).map(k=>formName(k,versionsOf(s)[0].lang)).join(" / ");
   const info=[s.makam,s.usul,form,s.grouping].map(v=>String(v||"").trim()).filter(Boolean);
   const meta=(s.meter||info.length||s.rhythm)?`${s.meter?`<span class="meter">${esc(s.meter)}</span>`:""}${s.rhythm?`<span class="rhythm" title="${window.t?window.t("rhythmPattern"):"ritim kalıbı"}">${esc(s.rhythm)}</span>`:""}${info.length?`<span class="info">${info.map(esc).join(" · ")}</span>`:""}`:"";
-  const refs=parseRefs(s);
+  const refs=parseRefs(s).map(r=>({...r,label:title})); // kutuda yalnız parça adı (başlıkla aynı)
   // Künye (sağ üst): credits: { lyrics, music, arr, compiled, source } — söz ve müzik aynı kişiyse tek satır
   const cr=s.credits||{}, T=k=>(window.t?window.t(k):k);
   const crRows=[];
   if(cr.lyrics&&cr.lyrics===cr.music)crRows.push([T("crBoth"),cr.lyrics]);
   else{if(cr.lyrics)crRows.push([T("crLyrics"),cr.lyrics]);if(cr.music)crRows.push([T("crMusic"),cr.music]);}
   if(cr.arr)crRows.push([T("crArr"),cr.arr]);if(cr.compiled)crRows.push([T("crCompiled"),cr.compiled]);if(cr.source)crRows.push([T("crSource"),cr.source]);
+  crRows.forEach(r=>{if(/^anonim$/i.test(r[1]))r[1]=T("crAnon");});
   const credits=crRows.length?`<dl class="credits">${crRows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:"";
   const player=refs.length?`<div class="player" data-n="${refs.length}"><div class="pv-viewport"><div class="pv-track">${refs.map((r,i)=>`<a class="pv-slide" href="${esc(r.url)}" target="_blank" rel="noopener" tabindex="${i?-1:0}"><span class="pv-play" aria-hidden="true"></span><span class="pv-txt"><span class="pv-t">${esc(r.label)}</span></span></a>`).join("")}</div></div>${refs.length>1?`<div class="pv-dots">${refs.map((r,i)=>`<button class="pv-dot" data-ref="${i}" aria-label="${window.t?window.t("refRec"):"Referans"} ${i+1}" aria-current="${i===0}"></button>`).join("")}</div>`:""}</div>`:"";
   return {key:keyText(key,k.root), html:`<article class="sheet">
