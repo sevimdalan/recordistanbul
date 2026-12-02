@@ -214,9 +214,16 @@ function sheetHTML(s,t,asRoot){
   const info=[s.makam,s.usul,form,s.grouping].map(v=>String(v||"").trim()).filter(Boolean);
   const meta=(s.meter||info.length||s.rhythm)?`${s.meter?`<span class="meter">${esc(s.meter)}</span>`:""}${s.rhythm?`<span class="rhythm" title="${window.t?window.t("rhythmPattern"):"ritim kalıbı"}">${esc(s.rhythm)}</span>`:""}${info.length?`<span class="info">${info.map(esc).join(" · ")}</span>`:""}`:"";
   const refs=parseRefs(s);
+  // Künye (sağ üst): credits: { lyrics, music, arr, compiled, source } — söz ve müzik aynı kişiyse tek satır
+  const cr=s.credits||{}, T=k=>(window.t?window.t(k):k);
+  const crRows=[];
+  if(cr.lyrics&&cr.lyrics===cr.music)crRows.push([T("crBoth"),cr.lyrics]);
+  else{if(cr.lyrics)crRows.push([T("crLyrics"),cr.lyrics]);if(cr.music)crRows.push([T("crMusic"),cr.music]);}
+  if(cr.arr)crRows.push([T("crArr"),cr.arr]);if(cr.compiled)crRows.push([T("crCompiled"),cr.compiled]);if(cr.source)crRows.push([T("crSource"),cr.source]);
+  const credits=crRows.length?`<dl class="credits">${crRows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:"";
   const player=refs.length?`<div class="player" data-n="${refs.length}"><div class="pv-viewport"><div class="pv-track">${refs.map((r,i)=>`<a class="pv-slide" href="${esc(r.url)}" target="_blank" rel="noopener" tabindex="${i?-1:0}"><span class="pv-play" aria-hidden="true"></span><span class="pv-txt"><span class="pv-t">${esc(r.label)}</span><span class="pv-s">${(window.t?window.t("refRec"):"referans kayıt").toLocaleLowerCase((typeof UI_LANG!=="undefined"&&UI_LANG==="en")?"en":"tr")}${refs.length>1?` · ${i+1}/${refs.length}`:""}</span></span></a>`).join("")}</div></div>${refs.length>1?`<div class="pv-dots">${refs.map((r,i)=>`<button class="pv-dot" data-ref="${i}" aria-label="${window.t?window.t("refRec"):"Referans"} ${i+1}" aria-current="${i===0}"></button>`).join("")}</div>`:""}</div>`:"";
   return {key:keyText(key,k.root), html:`<article class="sheet">
-    <header class="band"><div>${s.draft?`<span class="draftmark">taslak</span>`:""}<h1>${esc(title)}</h1>${alts.length?`<div class="alts">${alts.map(esc).join(" / ")}</div>`:""}${meta?`<div class="metaline">${meta}</div>`:""}</div>${player}</header>
+    <header class="band"><div>${s.draft?`<span class="draftmark">taslak</span>`:""}<h1>${esc(title)}</h1>${alts.length?`<div class="alts">${alts.map(esc).join(" / ")}</div>`:""}${meta?`<div class="metaline">${meta}</div>`:""}</div>${(player||credits)?`<div class="bandside">${player}${credits}</div>`:""}</header>
     <div class="body"><div class="grid"><div class="gridin" style="width:min(100%,${gridW}em)">${rows}</div></div>${lyr}${relHTML}</div>
   </article>`};
 }

@@ -16,6 +16,7 @@ const I18N = {
     sLatin: "Latin", sGreek: "Greek", sOrig: "Original", sBoth: "Both",
     notFound: "Song not found.", backToList: "back to the list",
     altChord: "alternative chord", rhythmPattern: "rhythm pattern", refRec: "Reference recording",
+    crLyrics: "Lyrics", crMusic: "Music", crBoth: "Words & Music", crArr: "Arrangement", crCompiled: "Collected by", crSource: "Source",
     // set list
     slEditor: "Set list editor", slName: "set name", slNamePh: "e.g. Friday · Kadıköy",
     slOrder: "order — one piece per line; lines that don't match become headings (BREAK, second set…). A piece's settings go after \"|\" at the end of its line; the buttons below change them too.",
@@ -37,6 +38,7 @@ const I18N = {
     sLatin: "Latin", sGreek: "Yunanca", sOrig: "Orijinal", sBoth: "İkisi",
     notFound: "Şarkı bulunamadı.", backToList: "listeye dön",
     altChord: "alternatif akor", rhythmPattern: "ritim kalıbı", refRec: "Referans kayıt",
+    crLyrics: "Söz", crMusic: "Müzik", crBoth: "Söz – Müzik", crArr: "Düzenleme", crCompiled: "Derleyen", crSource: "Kaynak kişi",
     slEditor: "Set listesi düzenleyici", slName: "set adı", slNamePh: "ör. Cuma · Kadıköy",
     slOrder: "sıra — her satıra bir parça; eşleşmeyen satırlar ara başlık olur (SET ARASI, ikinci set…). Parçanın ayarları satır sonunda \"|\" işaretinden sonra durur, aşağıdaki düğmelerle de değişir.",
     slPh: "1- Aman Katerina\n2- Üsküdar\n3- Beykoz\n4- Beyoğlunda vakti raki\n5- Efumernam\n\nSET ARASI\n\n1- Gülbahar\n2- Frangosiriani\n3- Haremia me diamandia",
