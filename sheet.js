@@ -148,7 +148,7 @@ function chordBoxSVG(str){
   const {frets,fing}=parseShape(str), n=frets.length||6;
   const pressed=frets.filter(x=>x>0), mx=Math.max(0,...pressed), mn=pressed.length?Math.min(...pressed):1;
   const base=mx<=5?1:mn, rowsN=Math.max(4,mx-base+1);
-  const W=74,H=26+rowsN*16+6, L=12, R=W-8, T=24, gap=(R-L)/(n-1), fh=16;
+  const W=74,H=16+rowsN*16+6, L=12, R=W-8, T=16, gap=(R-L)/(n-1), fh=16;
   let o=`<svg class="gbox" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
   o+=base===1?`<rect x="${L-1}" y="${T-3}" width="${R-L+2}" height="4" class="nut"/>`:`<text x="${L-4}" y="${T+fh*0.72}" class="bf" text-anchor="end">${base}</text>`;
   for(let i=0;i<=rowsN;i++)o+=`<line x1="${L}" x2="${R}" y1="${T+i*fh}" y2="${T+i*fh}" class="fr"/>`;
