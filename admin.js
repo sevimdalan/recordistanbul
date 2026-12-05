@@ -92,7 +92,7 @@
   const lines = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean);
   const mapText = o => Object.entries(o || {}).map(([a, b]) => `${a} = ${b}`).join("\n");
   const textMap = t => { const o = {}; lines(t).forEach(l => { const m = l.match(/^(\S+)\s*[=:]\s*(.+)$/); if (m) o[m[1]] = m[2].trim(); }); return o; };
-  const ROOTS = ["C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B"];
+  const ROOTS = ["C", "C#", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
   function chordWarnings(text) {
     const bad = new Set();
     parseChordText(text).forEach(r => parseLine(r.line).forEach(it => (it.chords || []).forEach(c => {
@@ -150,8 +150,8 @@
       </fieldset>
       <fieldset><legend>Ton · usul · ölçü</legend>
         <div class="arow">
-          ${field("key", "ton", s.key || "", { list: ["Am", "Dm", "Em", "Gm", "Cm", "C", "D", "G", "A", "D hicaz", "A hicaz", "E hicaz"], ph: "Am, D hicaz…" })}
-          ${isNew ? "" : `<label class="af"><span>orijinal tonu değiştir</span><select id="af-newroot"><option value="">— değiştirme —</option>${ROOTS.filter(r => r !== keyNow.root).map(r => `<option value="${r}">${nice(r)}${keyNow.mode === "m" ? "m" : ""}${keyNow.name ? " " + h(keyNow.name) : ""}</option>`).join("")}</select><small>kaydedince akorlar, şemalar, bas notaları kalıcı olarak yeni tona yazılır</small></label>`}
+          ${field("key", "ton", s.key || "", { list: ["C", "C#", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"], ph: "C, D, Eb…", hint: "yalnız ana nota (minör/hicaz… makam alanında)" })}
+          ${isNew ? "" : `<label class="af"><span>orijinal tonu değiştir</span><select id="af-newroot"><option value="">— değiştirme —</option>${ROOTS.filter(r => r !== keyNow.root).map(r => `<option value="${r}">${nice(r)}</option>`).join("")}</select><small>kaydedince akorlar, şemalar, bas notaları kalıcı olarak yeni tona yazılır</small></label>`}
         </div>
         <div class="arow">
           ${field("meter", "ölçü", [].concat(s.meter || []).join(", "), { list: M.meter, ph: "4/4 (iki ölçü: 3/4, 4/4)" })}
