@@ -109,6 +109,7 @@ function riTopBar({ active = "", onPick } = {}) {
   // Kenar geçişleri: başta/sonda iken o taraf solmasın
   const edges = () => { nav.classList.toggle("at-start", nav.scrollLeft < 4); nav.classList.toggle("at-end", nav.scrollLeft + nav.clientWidth > nav.scrollWidth - 4); };
   nav.onscroll = edges; edges(); window.addEventListener("resize", edges);
+  if (window.RIAdmin) RIAdmin.addPlus(); // admin: yeni şarkı "+"
 }
 
 // HTML'deki data-i18n işaretli yazıları doldur

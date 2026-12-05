@@ -173,12 +173,27 @@ function voicingHTML(s,k){
   const v=s.voicing; if(!v||!Object.keys(v).length)return"";
   return Object.entries(v).map(([name,notes])=>`<div class="vcard"><div class="vname">(${chordHTML(transposeChord(name,k),false,false)})</div><div class="vnotes">${String(notes).trim().split(/\s+/).map(n=>esc(nice(moveNote(n.replace(/♯/g,"#").replace(/♭/g,"b"),k.steps,k.semis,k.preferFlat)))).join(" ")}</div></div>`).join("");
 }
+/* Şemayı transpoze et: tüm perdeler (açık teller dahil) yarım ses kadar kaydırılır.
+   Yukarı ya da bir oktav aşağı — hangisi daha alçak perdede kalıyorsa. Açık tel perdeye dönüşürse parmak numaraları atılır. */
+function transposeShape(str,semis){
+  semis=((semis%12)+12)%12; if(!semis)return str;
+  const {frets,fing}=parseShape(str);
+  let best=null;
+  for(const d of [semis,semis-12]){
+    const nf=frets.map(v=>v===null?null:v+d), on=nf.filter(v=>v!==null);
+    if(!on.length||Math.min(...on)<0)continue;
+    const mx=Math.max(...on); if(!best||mx<best.mx)best={nf,mx};
+  }
+  if(!best)return str;
+  const keepFing=fing.length&&frets.every((v,i)=>(v===0)===(best.nf[i]===0));
+  const big=best.nf.some(v=>v>9), sep=big?".":"";
+  return best.nf.map(v=>v===null?"x":v).join(sep)+(keepFing?"/"+fing.join(big?".":""):"");
+}
 function guitarHTML(s,k){
   const g=s.guitar||{}, vo=voicingHTML(s,k);
   if(!vo&&!Object.keys(g).length)return"";
-  const T=x=>(window.t?window.t(x):x);
-  // transpoze edilmişse şemalar yanlış tonda kalır: gösterme
-  const cards=k.semis?"":Object.entries(g).map(([name,shape])=>`<figure class="gcard"><figcaption>${chordHTML(name)}</figcaption>${chordBoxSVG(shape)}</figure>`).join("");
+  // şemalar da tonla birlikte transpoze olur
+  const cards=Object.entries(g).map(([name,shape])=>`<figure class="gcard"><figcaption>${chordHTML(transposeChord(name,k))}</figcaption>${chordBoxSVG(transposeShape(shape,k.semis))}</figure>`).join("");
   if(!vo&&!cards)return"";
   return `<div class="gtr">${vo}${cards?`<div class="gcards">${cards}</div>`:""}</div>`;
 }

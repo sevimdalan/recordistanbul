@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Arşiv – Record Istanbul</title>
   <link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="admin.css?v=1">
 </head>
 <body class="archive">
   <div class="bg"></div>
@@ -24,9 +25,10 @@
     <div class="filterpanel" id="filterpanel" hidden></div>
     <div id="list"></div>
   </main>
-  <script src="data.enc.js?v=21"></script>
+  <script src="data.enc.js?v=22"></script>
 <script src="lock.js?v=1"></script>
-<script type="text/ri" data-src="i18n.js?v=12"></script>
+<script type="text/ri" data-src="i18n.js?v=13"></script>
+<script type="text/ri" data-src="admin.js?v=1"></script>
   <script type="text/ri">
     const P = new URLSearchParams(location.search);
     const f = { dil: P.get("dil") || "all", etiket: P.get("etiket") || "", olcu: P.get("olcu") || "", makam: P.get("makam") || "", usul: P.get("usul") || "", form: P.get("form") || "" };

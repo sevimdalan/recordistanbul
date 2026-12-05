@@ -1,0 +1,82 @@
+/* Record Istanbul — admin paneli (yalnız admin modunda görünür) */
+.adm-pen { background: none; border: 1px solid rgba(255,255,255,.25); border-radius: 6px; color: #fff; width: 30px; height: 30px;
+  display: inline-flex; align-items: center; justify-content: center; margin-left: 10px; vertical-align: middle; cursor: pointer; }
+.adm-pen:hover { border-color: var(--red); color: var(--red); }
+.adm-pen svg { width: 16px; height: 16px; }
+.genres .adm-add { flex: 0 0 auto; margin-left: calc(var(--genre-gap) * .8); width: 26px; height: 26px; padding: 0; border-radius: 50%;
+  border: 1.5px solid var(--red); color: #fff; background: rgba(224,37,27,.25); font-size: 18px; line-height: 1; font-weight: 400; }
+.genres .adm-add:hover { background: var(--red); }
+
+body.adm-open { overflow: hidden; }
+.adm { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: #0c0c0c; color: #eee;
+  font-family: "DM Sans", "Helvetica Neue", Arial, sans-serif; font-size: 14px; }
+.adm .ahead { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid rgba(255,255,255,.14); }
+.adm .atitle { flex: 1; font-weight: 700; font-size: 17px; color: var(--red); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm .atitle .draftmark { margin: 0 0 0 6px; vertical-align: middle; }
+.adm .ax { background: none; border: none; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.adm .atabs { display: none; gap: 4px; }
+.adm .atabs button, .adm .abtn, .adm .chip { font: inherit; color: #eee; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18);
+  border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.adm .atabs button[aria-pressed="true"], .adm .chip[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+.adm .abody { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(340px, 440px) 1fr; }
+.adm .aform { overflow-y: auto; padding: 14px 18px 40px; border-right: 1px solid rgba(255,255,255,.12); }
+.adm .aprev { overflow-y: auto; padding: 0; background: #000 url("arsiv.jpg") center / cover; }
+.adm .aprev-in { --cscale: .9; padding: 18px clamp(8px, 2vw, 24px) 40px; }
+.adm fieldset { border: none; border-top: 1px solid rgba(255,255,255,.12); padding: 10px 0 6px; margin: 0 0 6px; }
+.adm legend { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--red); padding-right: 8px; }
+.adm .af { display: flex; flex-direction: column; gap: 3px; margin: 6px 0; min-width: 0; flex: 1; }
+.adm .af > span { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: rgba(255,255,255,.55); }
+.adm .af em { font-style: normal; opacity: .7; }
+.adm .af small, .adm .anote { font-size: 11px; color: rgba(255,255,255,.45); }
+.adm .arow { display: flex; gap: 10px; flex-wrap: wrap; }
+.adm .arow > .af { flex: 1 1 120px; }
+.adm input, .adm select, .adm textarea { font: inherit; font-size: 15px; color: #fff; background: #1a1a1a; border: 1px solid rgba(255,255,255,.18);
+  border-radius: 6px; padding: 7px 9px; width: 100%; }
+.adm input:focus, .adm select:focus, .adm textarea:focus { outline: none; border-color: var(--red); }
+.adm .ro input { color: rgba(255,255,255,.5); }
+.adm textarea { resize: vertical; line-height: 1.45; }
+.adm textarea.mono { font-family: "IBM Plex Mono", monospace; font-size: 13.5px; white-space: pre; overflow-x: auto; }
+.adm .achords textarea { min-height: 170px; }
+.adm .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.adm .chip { padding: 3px 10px; font-size: 13px; border-radius: 14px; }
+.adm .chips input { width: auto; flex: 0 1 130px; padding: 4px 8px; font-size: 13px; }
+.adm .acheck { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-size: 13px; color: rgba(255,255,255,.75); }
+.adm .acheck input { width: auto; }
+.adm .awarn { color: #ffb4ae; font-size: 12.5px; margin: 4px 0; }
+.adm .awarn code, .adm .ahelp code { font-family: "IBM Plex Mono", monospace; background: rgba(255,255,255,.08); padding: 0 4px; border-radius: 3px; }
+.adm .ahelp { margin: 6px 0; font-size: 12.5px; color: rgba(255,255,255,.75); }
+.adm .ahelp summary, .adm .acode summary { cursor: pointer; font-family: "IBM Plex Mono", monospace; font-size: 11px; color: rgba(255,255,255,.55); }
+.adm .ahelp table { border-collapse: collapse; margin-top: 6px; }
+.adm .ahelp td { padding: 3px 10px 3px 0; vertical-align: top; }
+.adm .aver { border-left: 2px solid rgba(224,37,27,.5); padding-left: 10px; margin: 8px 0 12px; }
+.adm .avh { font-size: 12px; color: var(--red); }
+.adm .acode { margin-top: 14px; }
+.adm .acode pre { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; white-space: pre-wrap; color: rgba(255,255,255,.7); background: #151515; padding: 10px; border-radius: 6px; max-height: 300px; overflow: auto; }
+.adm .afoot { display: flex; align-items: center; gap: 8px; padding: 10px 18px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,255,255,.14); background: #0c0c0c; }
+.adm .amsg { flex: 1; font-size: 12.5px; color: rgba(255,255,255,.6); }
+.adm .amsg.bad { color: #ffb4ae; }
+.adm .abtn.main { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+.adm .abtn:hover { border-color: var(--red); }
+
+/* Telefon: form ve önizleme sekmeli */
+@media (max-width: 860px) {
+  .adm .atabs { display: flex; }
+  .adm .abody { grid-template-columns: 1fr; }
+  .adm .aform { border-right: none; padding: 10px 14px 30px; }
+  .adm .aprev { display: none; }
+  .adm[data-tab="prev"] .aform { display: none; }
+  .adm[data-tab="prev"] .aprev { display: block; }
+  .adm .afoot { flex-wrap: wrap; }
+  .adm .amsg { flex: 1 1 100%; }
+  .adm .afoot .abtn { flex: 1; padding: 9px 6px; }
+  .adm .ahead { padding: 10px 12px; }
+}
+
+/* Token girişi (#admin) ve bildirim */
+.adm-token { align-items: center; justify-content: center; background: rgba(0,0,0,.85); }
+.adm-token .atok { width: min(420px, 92vw); background: #111; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.adm-token p { font-size: 14px; color: rgba(255,255,255,.75); line-height: 1.45; }
+.adm-token .arow { justify-content: flex-end; }
+.adm .abtn:disabled { opacity: .5; cursor: progress; }
+.adm-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: #111; border: 1px solid var(--red); color: #fff;
+  padding: 10px 16px; border-radius: 8px; font-family: "DM Sans", sans-serif; font-size: 14px; max-width: 92vw; box-shadow: 0 6px 30px rgba(0,0,0,.6); }

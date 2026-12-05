@@ -7,6 +7,7 @@
 <title>Record Istanbul</title>
 <link rel="stylesheet" href="style.css?v=8">
 <link rel="stylesheet" href="sheet.css?v=23">
+<link rel="stylesheet" href="admin.css?v=1">
 </head>
 <body class="archive">
   <div class="bg"></div>
@@ -42,26 +43,28 @@
     <div id="view"></div>
   </div>
 
-<script src="data.enc.js?v=21"></script>
+<script src="data.enc.js?v=22"></script>
 <script src="lock.js?v=1"></script>
-<script type="text/ri" data-src="i18n.js?v=12"></script>
+<script type="text/ri" data-src="i18n.js?v=13"></script>
+<script type="text/ri" data-src="admin.js?v=1"></script>
 <script type="text/ri">
 /* ---------- Üst çubuk: türler ---------- */
 applyI18n();
 riTopBar();
 
 </script>
-<script type="text/ri" data-src="sheet.js?v=27"></script>
+<script type="text/ri" data-src="sheet.js?v=28"></script>
 <script type="text/ri">
 state.id=new URLSearchParams(location.search).get("id");
 const $=id=>document.getElementById(id);
-const song=SONGS.find(s=>s.id===state.id);
+let song=SONGS.find(s=>s.id===state.id);
 
 function render(){
   if(!song){$("toolbar").hidden=true;$("view").innerHTML=`<p class="notfound">${window.t("notFound")} <a href="songs.html" style="color:var(--red)">${window.t("backToList")}</a></p>`;return;}
   const t=state.shifts[song.id]||0, out=sheetHTML(song,t);
   $("keybtn").textContent=out.key;
   $("view").innerHTML=out.html;
+  RIAdmin.decorate(song);
   // Akorlar çok küçülüyorsa uzun satırları ikiye böl ve yeniden çiz
   if(fitGrid()<0.75&&!state.split){state.split=true;render();return;}
   document.title=(uiTitleOf(song)||state.script==="latin"&&versionsOf(song)[0].lang!=="instrumental"&&versionsOf(song)[0].latinTitle||song.title)+" – Record Istanbul";
@@ -116,7 +119,10 @@ $("view").addEventListener("pointerup",e=>{if(!swipe)return;const dx=e.clientX-s
 $("view").addEventListener("click",e=>{if(swipe&&swipe.moved&&e.target.closest(".pv-slide"))e.preventDefault();swipe=null;},true);
 let lastNarrow=window.innerWidth<720;
 window.addEventListener("resize",()=>{const n=window.innerWidth<720;if(n!==lastNarrow){lastNarrow=n;state.split=false;render();}else fitGrid();});
+RIAdmin.onSaved=(s,o)=>{ if(o.isNew||s.id!==song.id){location.href="song.html?id="+encodeURIComponent(s.id)+"&kaydedildi="+(o.draft?2:1);return;}
+  song=s; state.split=false; applyView(); render(); RIAdmin.toast(RIAdmin.savedMsg(o.draft)); };
 applyView(); render();
+if(!song&&/[?&]yeni=1/.test(location.search)&&RIAdmin.isAdmin()){RIAdmin.onClose=()=>{RIAdmin.onClose=null;history.length>1?history.back():location.href="songs.html";};RIAdmin.open(null);}
 </script>
 </body>
 </html>
