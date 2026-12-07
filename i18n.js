@@ -15,7 +15,7 @@ const I18N = {
     chordsSmaller: "Smaller chords", chordsBigger: "Bigger chords", lyricsSmaller: "Smaller lyrics", lyricsBigger: "Bigger lyrics",
     sLatin: "Latin", sGreek: "Greek", sOrig: "Original", sBoth: "Both",
     notFound: "Song not found.", backToList: "back to the list",
-    altChord: "alternative chord", rhythmPattern: "rhythm pattern", refRec: "Reference recording",
+    altChord: "alternative chord", rhythmPattern: "rhythm pattern", tuning: "tuning", refRec: "Reference recording",
     crLyrics: "Lyrics", crMusic: "Music", crBoth: "Words & Music", crArr: "Arrangement", crCompiled: "Collected by", crSource: "Source", crAnon: "Traditional", gtrTitle: "Guitar chords", gtrOrig: "Diagrams are for the original key ({k})",
     // set list
     slEditor: "Set list editor", slName: "set name", slNamePh: "e.g. Friday · Kadıköy",
@@ -37,7 +37,7 @@ const I18N = {
     chordsSmaller: "Akorları küçült", chordsBigger: "Akorları büyüt", lyricsSmaller: "Sözleri küçült", lyricsBigger: "Sözleri büyüt",
     sLatin: "Latin", sGreek: "Yunanca", sOrig: "Orijinal", sBoth: "İkisi",
     notFound: "Şarkı bulunamadı.", backToList: "listeye dön",
-    altChord: "alternatif akor", rhythmPattern: "ritim kalıbı", refRec: "Referans kayıt",
+    altChord: "alternatif akor", rhythmPattern: "ritim kalıbı", tuning: "akort", refRec: "Referans kayıt",
     crLyrics: "Söz", crMusic: "Müzik", crBoth: "Söz – Müzik", crArr: "Düzenleme", crCompiled: "Derleyen", crSource: "Kaynak kişi", crAnon: "Anonim", gtrTitle: "Gitar akorları", gtrOrig: "Şemalar orijinal ton ({k}) içindir",
     slEditor: "Set listesi düzenleyici", slName: "set adı", slNamePh: "ör. Cuma · Kadıköy",
     slOrder: "sıra — her satıra bir parça; eşleşmeyen satırlar ara başlık olur (SET ARASI, ikinci set…). Parçanın ayarları satır sonunda \"|\" işaretinden sonra durur, aşağıdaki düğmelerle de değişir.",

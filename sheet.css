@@ -25,6 +25,8 @@
 .metaline { align-items:center; gap:10px; margin-top:10px; }
 .metaline .meter { font-family:var(--font-body); font-weight:700; font-size:16px; color:var(--ink); background:rgba(255,255,255,.1);
   padding:3px 8px; border-radius:4px; }
+.metaline .tuning { font-family:var(--font-body); font-weight:700; font-size:15px; color:var(--ink); background:rgba(224,37,27,.18); border:1px solid rgba(224,37,27,.5); padding:3px 9px; border-radius:4px; letter-spacing:.08em; }
+.metaline .tuning i { font-style:normal; font-family:"IBM Plex Mono",monospace; font-weight:400; font-size:11px; letter-spacing:0; color:var(--red); margin-right:7px; text-transform:uppercase; }
 .metaline .rhythm { font-size:22px; letter-spacing:.06em; word-spacing:.35em; color:var(--ink); line-height:1; font-family:"Segoe UI Symbol","Noto Music","DejaVu Sans",sans-serif; }
 .metaline .info { font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--muted); }
 .body { padding:clamp(18px,4vw,40px) clamp(10px,3vw,36px); }
