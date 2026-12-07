@@ -64,7 +64,7 @@
   };
 
   /* ---------- songs.js bloğu (yalnız bu şarkının bloğu yazılır) ---------- */
-  const ORDER = ["id", "title", "uiTitle", "credits", "latinTitle", "aka", "lang", "region", "tags", "key", "makam", "usul", "meter", "tuning", "form", "grouping", "rhythm", "showBeats", "refs", "guitar", "voicing", "chords", "lyrics", "latin", "tr", "versions", "related", "draft"];
+  const ORDER = ["id", "title", "uiTitle", "credits", "latinTitle", "aka", "lang", "region", "tags", "key", "makam", "usul", "meter", "tuning", "capo", "form", "grouping", "rhythm", "showBeats", "refs", "guitar", "voicing", "chords", "lyrics", "latin", "tr", "versions", "related", "draft"];
   const LONG = ["refs", "chords", "lyrics", "latin", "tr"];
   const tick = s => "`" + String(s).replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${") + "`";
   const keyName = k => /^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k);
@@ -163,7 +163,10 @@
           ${field("grouping", "gruplama", s.grouping || "", { list: M.grouping, ph: "2+2+2+3" })}
           ${field("rhythm", "ritim kalıbı", s.rhythm || "", { ph: "♪♩♪ ♩♩" })}
         </div>
-        ${field("tuning", "akort (standart değilse)", s.tuning || "", { ph: "E B E G B E" })}
+        <div class="arow">
+          ${field("tuning", "akort (standart değilse)", s.tuning || "", { ph: "E B E G B E" })}
+          ${field("capo", "capo", s.capo || "", { ph: "ör. 5", cls: "acapo" })}
+        </div>
         <label class="acheck"><input type="checkbox" id="af-showBeats"${s.showBeats ? " checked" : ""}> akorların üstünde süreleri göster (@2+3)</label>
       </fieldset>
       <fieldset><legend>Künye</legend>
@@ -226,6 +229,7 @@
     set("key", g("key").trim());
     const met = list(g("meter")); set("meter", met.length === 1 ? met[0] : met);
     ["makam", "usul", "grouping", "rhythm", "tuning"].forEach(f => set(f, g(f).trim()));
+    { const c = g("capo").trim(); set("capo", /^\d+$/.test(c) ? +c : c); }
     const fo = list(g("form")); set("form", fo.length === 1 ? fo[0] : fo);
     set("showBeats", $("#af-showBeats", panel).checked);
     const cr = {}; [...new Set([...Object.keys(cur.credits || {}), "lyrics", "music", "arr", "compiled", "source"])].forEach(f => { const v = g("cr-" + f).trim(); if (v) cr[f] = v; }); set("credits", cr);

@@ -276,7 +276,7 @@ function sheetHTML(s,t,asRoot){
   const relHTML=rel.length?`<div class="related"><span class="rl">akraba ezgiler</span>${rel.map(r=>`<a href="song.html?id=${encodeURIComponent(r.id)}">${esc(vTitle(versionsOf(r)[0]))}</a>`).join("")}</div>`:"";
   const form=formsOf(s).map(k=>formName(k,versionsOf(s)[0].lang)).join(" / ");
   const info=[s.makam,s.usul,form,s.grouping].map(v=>String(v||"").trim()).filter(Boolean);
-  const meta=(s.meter||info.length||s.rhythm||s.tuning)?`${[].concat(s.meter||[]).map(m=>`<span class="meter">${esc(m)}</span>`).join("")}${s.tuning?`<span class="tuning"><i>${window.t?window.t("tuning"):"akort"}</i>${esc(s.tuning)}</span>`:""}${s.rhythm?`<span class="rhythm" title="${window.t?window.t("rhythmPattern"):"ritim kalıbı"}">${esc(s.rhythm)}</span>`:""}${info.length?`<span class="info">${info.map(esc).join(" · ")}</span>`:""}`:"";
+  const meta=(s.meter||info.length||s.rhythm||s.tuning||s.capo)?`${[].concat(s.meter||[]).map(m=>`<span class="meter">${esc(m)}</span>`).join("")}${s.tuning?`<span class="tuning"><i>${window.t?window.t("tuning"):"akort"}</i>${esc(s.tuning)}</span>`:""}${s.capo?`<span class="tuning capo"><i>capo</i>${esc(s.capo)}</span>`:""}${s.rhythm?`<span class="rhythm" title="${window.t?window.t("rhythmPattern"):"ritim kalıbı"}">${esc(s.rhythm)}</span>`:""}${info.length?`<span class="info">${info.map(esc).join(" · ")}</span>`:""}`:"";
   const refs=parseRefs(s).map(r=>({...r,label:title})); // kutuda yalnız parça adı (başlıkla aynı)
   // Künye (sağ üst): credits: { lyrics, music, arr, compiled, source } — söz ve müzik aynı kişiyse tek satır
   const cr=s.credits||{}, T=k=>(window.t?window.t(k):k);

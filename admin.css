@@ -80,3 +80,4 @@ body.adm-open { overflow: hidden; }
 .adm .abtn:disabled { opacity: .5; cursor: progress; }
 .adm-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: #111; border: 1px solid var(--red); color: #fff;
   padding: 10px 16px; border-radius: 8px; font-family: "DM Sans", sans-serif; font-size: 14px; max-width: 92vw; box-shadow: 0 6px 30px rgba(0,0,0,.6); }
+.adm .arow > .acapo { flex: 0 1 90px; }
