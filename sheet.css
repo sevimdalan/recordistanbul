@@ -170,6 +170,9 @@
 /* gitar şemaları: armoninin sağında, alt alta */
 .gridrow { display:flex; justify-content:center; align-items:flex-start; gap:clamp(16px,3vw,40px); }
 .gridrow .grid { flex:1 1 0; min-width:0; }
+/* gitar şemaları sağ sütunda; sözler armoninin hemen altında başlar (şemalar ne kadar uzun olursa olsun) */
+.gridrow .gmain { flex:1 1 0; min-width:0; }
+.gmain .grid { width:100%; }
 .gtr { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; padding-top:18px; }
 .gtr .gl { font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--red); letter-spacing:.04em; }
 .gtr .gcards { display:flex; flex-direction:column; align-items:center; gap:16px; }
@@ -189,6 +192,10 @@
 .gbox { width:104px; height:auto; }
 @media (max-width:900px){
   .gridrow { display:contents; }
+  .body:has(.gmain) { display:flex; flex-direction:column; }
+  .body:has(.gmain) > * { order:5; }
+  .gmain { display:contents; }
+  .gmain .grid { order:1; flex:none; } .body .gtr { order:2; } .gmain .glyr { order:3; }
   .gtr { padding:10px 0 18px; }
   .gtr .gcards { flex-direction:row; flex-wrap:wrap; justify-content:center; gap:14px 22px; }
 }

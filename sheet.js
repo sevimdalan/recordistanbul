@@ -289,7 +289,7 @@ function sheetHTML(s,t,asRoot){
   const player=refs.length?`<div class="player" data-n="${refs.length}"><div class="pv-viewport"><div class="pv-track">${refs.map((r,i)=>`<a class="pv-slide" href="${esc(r.url)}" target="_blank" rel="noopener" tabindex="${i?-1:0}"><span class="pv-play" aria-hidden="true"></span><span class="pv-txt"><span class="pv-t">${esc(r.label)}</span></span></a>`).join("")}</div></div>${refs.length>1?`<div class="pv-dots">${refs.map((r,i)=>`<button class="pv-dot" data-ref="${i}" aria-label="${window.t?window.t("refRec"):"Referans"} ${i+1}" aria-current="${i===0}"></button>`).join("")}</div>`:""}</div>`:"";
   return {key:keyText(key,k.root), html:`<article class="sheet">
     <header class="band"><div>${s.draft?`<span class="draftmark">taslak</span>`:""}<h1>${esc(title)}</h1>${alts.length?`<div class="alts">${alts.map(esc).join(" / ")}</div>`:""}${meta?`<div class="metaline">${meta}</div>`:""}</div>${(player||credits)?`<div class="bandside">${credits}${player}</div>`:""}</header>
-    <div class="body"><div class="gridrow"><div class="grid"><div class="gridin" style="width:min(100%,${gridW}em)">${rows}</div></div>${guitarHTML(s,k)}</div>${lyr}${relHTML}</div>
+    <div class="body">${(gt=>{const grid=`<div class="grid"><div class="gridin" style="width:min(100%,${gridW}em)">${rows}</div></div>`;return gt?`<div class="gridrow"><div class="gmain">${grid}<div class="glyr">${lyr}</div></div>${gt}</div>`:`<div class="gridrow">${grid}</div>${lyr}`;})(guitarHTML(s,k))}${relHTML}</div>
   </article>`};
 }
 // Akorlar ölçüye sığmıyorsa ızgarayı orantılı küçült (hiza bozulmadan)
