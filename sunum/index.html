@@ -34,6 +34,16 @@ section { position: relative; min-height: 100vh; display: flex; align-items: cen
 .giris .foto { display: flex; gap: 2vw; width: 100%; justify-content: center; }
 .giris .foto img { width: 44vw; max-height: 52vh; object-fit: cover; box-shadow: 0 16px 36px rgba(0,0,0,.5); }
 
+/* çocukluk fotoğrafları */
+.erken { flex-direction: column; gap: 3.5vh; padding: 8vh 4vw; }
+.erken .not { font-family: "Courier New", Courier, monospace; font-size: clamp(15px, 1.45vw, 22px); color: rgba(239,230,210,.55);
+  width: min(92vw, 128vh); }
+.erken .not span { color: var(--paper); font-weight: 700; }
+.erken .izgara { display: grid; grid-template-columns: repeat(5, 1fr); gap: .8vw; width: min(92vw, 128vh); }
+.erken .izgara img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; filter: grayscale(.15);
+  transition: filter .3s, transform .3s; }
+.erken .izgara img:hover { filter: none; transform: scale(1.03); }
+
 /* brief + kural */
 .brief { gap: 4vw; padding: 8vh 4vw; flex-wrap: wrap; }
 .brief .b { height: 84vh; transform: rotate(-1.2deg); box-shadow: 0 18px 40px rgba(0,0,0,.5); }
@@ -108,6 +118,27 @@ section { position: relative; min-height: 100vh; display: flex; align-items: cen
   <div class="foto">
     <img class="z" src="media/ortam1.jpg" alt="">
     <img class="z" src="media/ortam2.jpg" alt="">
+  </div>
+</section>
+
+<section class="erken">
+  <p class="not" lang="en"><span>Early photographs</span> — age 11–12</p>
+  <div class="izgara">
+    <img class="z" src="media/erken01.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken02.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken03.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken04.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken05.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken06.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken07.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken08.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken09.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken10.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken11.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken12.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken13.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken14.jpg" alt="" loading="lazy">
+    <img class="z" src="media/erken15.jpg" alt="" loading="lazy">
   </div>
 </section>
 
