@@ -92,15 +92,22 @@ section { position: relative; min-height: 100vh; display: flex; align-items: cen
 .vfs:hover { border-color: var(--green); color: var(--green); }
 
 /* yakınlaştırma */
-.zoom { position: fixed; inset: 0; z-index: 50; background: rgba(8,10,7,.95); display: none; overflow: hidden; }
+.zoom { position: fixed; inset: 0; z-index: 50; background: rgba(8,10,7,.98); display: none; overflow: hidden; }
 .zoom.on { display: block; }
-.zoom img { position: absolute; top: 50%; left: 50%; max-width: 94vw; max-height: 94vh;
+.zoom img { position: absolute; top: 50%; left: 50%; height: 88vh; width: auto; max-width: 86vw; object-fit: contain;
   transform: translate(-50%, -50%); transform-origin: 0 0; cursor: zoom-in; box-shadow: 0 20px 50px rgba(0,0,0,.6);
   user-select: none; -webkit-user-drag: none; }
 .zoom.deep img { cursor: grab; }
 .zoom .kapat { position: absolute; top: 18px; right: 22px; z-index: 2; font: 26px/1 "IBM Plex Mono", monospace;
   color: var(--paper); background: none; border: 0; cursor: pointer; padding: 6px 10px; }
 .zoom .kapat:hover { color: var(--green); }
+.zoom .ok { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 64px; height: 96px;
+  font: 300 64px/1 "IBM Plex Mono", monospace; color: var(--paper); background: rgba(17,22,15,.45); border: 0; cursor: pointer; display: none; }
+.zoom .ok:hover { color: var(--green); background: rgba(17,22,15,.75); }
+.zoom .sol { left: 14px; } .zoom .sag { right: 14px; }
+.zoom.grup .ok { display: block; }
+.zoom .sayac { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); font-size: 12px; letter-spacing: .1em; color: rgba(239,230,210,.55); display: none; }
+.zoom.grup .sayac { display: block; }
 .zoom .ipucu { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); font-size: 11px; color: rgba(239,230,210,.4); }
 </style>
 </head>
@@ -174,6 +181,9 @@ section { position: relative; min-height: 100vh; display: flex; align-items: cen
 <div class="zoom" id="zoom">
   <button class="kapat" id="kapat" title="Kapat">✕</button>
   <img alt="">
+  <button class="ok sol" id="okSol" title="Önceki">‹</button>
+  <button class="ok sag" id="okSag" title="Sonraki">›</button>
+  <div class="sayac" id="sayac"></div>
   <div class="ipucu">tıkla: yakınlaştır · sürükle: gezin · tekerlek: ölçek · Esc: kapat</div>
 </div>
 
@@ -207,7 +217,20 @@ function uygula() {
   zoom.classList.toggle('deep', s > 1);
   zi.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
 }
-function ac(src) { sifirla(); zi.src = src; zoom.classList.add('on'); }
+let grup = [], gi = 0;
+function goster() {
+  sifirla(); zi.src = grup[gi].src;
+  zoom.classList.toggle('grup', grup.length > 1);
+  document.getElementById('sayac').textContent = (gi + 1) + ' / ' + grup.length;
+}
+function ac(im) {
+  const sec = im.closest('.izgara') || im.closest('.row');
+  grup = sec ? [...sec.querySelectorAll('img.z')] : [im]; gi = grup.indexOf(im);
+  goster(); zoom.classList.add('on');
+}
+function gec(d) { if (grup.length < 2) return; gi = (gi + d + grup.length) % grup.length; goster(); }
+document.getElementById('okSol').addEventListener('click', e => { e.stopPropagation(); gec(-1); });
+document.getElementById('okSag').addEventListener('click', e => { e.stopPropagation(); gec(1); });
 function kapat() { zoom.classList.remove('on'); sifirla(); }
 function yakinlas(yeni, cx, cy) {
   yeni = Math.min(8, Math.max(1, yeni));
@@ -220,7 +243,7 @@ function yakinlas(yeni, cx, cy) {
   }
   x = cx - (cx - x) * yeni / s; y = cy - (cy - y) * yeni / s; s = yeni; uygula();
 }
-document.querySelectorAll('img.z').forEach(im => im.addEventListener('click', () => ac(im.src)));
+document.querySelectorAll('img.z').forEach(im => im.addEventListener('click', () => ac(im)));
 zi.addEventListener('mousedown', e => { e.preventDefault(); surukle = [e.clientX, e.clientY, x, y]; oynadi = false; });
 addEventListener('mousemove', e => {
   if (!surukle || s === 1) return;
@@ -238,7 +261,7 @@ document.getElementById('kapat').addEventListener('click', kapat);
 
 // --- klavye
 addEventListener('keydown', e => {
-  if (zoom.classList.contains('on')) { if (e.key === 'Escape') kapat(); e.preventDefault(); return; }
+  if (zoom.classList.contains('on')) { if (e.key === 'Escape') kapat(); else if (e.key === 'ArrowRight') gec(1); else if (e.key === 'ArrowLeft') gec(-1); e.preventDefault(); return; }
   if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
   const r = vs.getBoundingClientRect();
   if (e.key === ' ' && r.top < innerHeight / 2 && r.bottom > innerHeight / 2) { e.preventDefault(); videoAcKapa(); }
