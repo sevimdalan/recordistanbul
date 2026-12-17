@@ -25,11 +25,12 @@ section { position: relative; min-height: 100vh; display: flex; align-items: cen
 
 /* giriş: başlık + çalışma odası */
 .giris { flex-direction: column; gap: 5vh; padding: 8vh 4vw; }
-.giris h1 { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; text-transform: uppercase;
-  font-size: clamp(48px, 8.5vw, 140px); line-height: .86; text-align: center; }
-.giris h1 span { color: var(--green); display: block; }
-.giris h1 small { display: block; font-family: "IBM Plex Mono", monospace; font-weight: 400; text-transform: none;
-  font-size: clamp(14px, 1.4vw, 20px); letter-spacing: .2em; margin-top: 2.2vh; color: rgba(239,230,210,.7); }
+.kunye { display: grid; grid-template-columns: max-content 1fr; gap: 1.1vh 2.4vw; width: 90vw;
+  font-family: "Courier New", Courier, "IBM Plex Mono", monospace; font-size: clamp(15px, 1.45vw, 22px); line-height: 1.35; }
+.kunye dt { color: rgba(239,230,210,.55); }
+.kunye dt::after { content: " :"; }
+.kunye dd { color: var(--paper); font-weight: 700; }
+.kunye .g { color: var(--green); letter-spacing: .08em; }
 .giris .foto { display: flex; gap: 2vw; width: 100%; justify-content: center; }
 .giris .foto img { width: 44vw; max-height: 52vh; object-fit: cover; box-shadow: 0 16px 36px rgba(0,0,0,.5); }
 
@@ -96,7 +97,14 @@ section { position: relative; min-height: 100vh; display: flex; align-items: cen
 <body>
 
 <section class="giris">
-  <h1 lang="en">Tanburik's <span>Stream Materials</span><small>for 2027 season</small></h1>
+  <dl class="kunye" lang="en">
+    <dt>Project</dt><dd>Tanburik's Stream Intro Loop</dd>
+    <dt>Client</dt><dd>Tanburik</dd>
+    <dt>Season</dt><dd>2027</dd>
+    <dt>Deliverable</dt><dd>Intro loop video for the stream</dd>
+    <dt>Designer</dt><dd>Yourself</dd>
+    <dt>Theme color</dt><dd class="g">→ GREEN</dd>
+  </dl>
   <div class="foto">
     <img class="z" src="media/ortam1.jpg" alt="">
     <img class="z" src="media/ortam2.jpg" alt="">
