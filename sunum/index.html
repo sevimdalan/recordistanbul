@@ -15,192 +15,185 @@
 @font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap;
   src: url("../fonts/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; }
 
-:root { --bg: #11160f; --paper: #efe6d2; --green: #3ce800; --muted: rgba(239,230,210,.45); }
+:root { --bg: #11160f; --paper: #efe6d2; --green: #3ce800; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; background: var(--bg); color: var(--paper); overflow: hidden;
-  font-family: "IBM Plex Mono", monospace; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--paper); font-family: "IBM Plex Mono", monospace; }
+img.z { cursor: zoom-in; }
 
-.slide { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-  opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s linear .6s; }
-.slide.on { opacity: 1; visibility: visible; transition: opacity .6s ease; }
+section { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
 
-/* üst etiket */
-.tag { position: fixed; top: 22px; left: 28px; z-index: 20; font-size: 12px; letter-spacing: .14em;
-  text-transform: uppercase; color: var(--muted); pointer-events: none; }
-.tag b { color: var(--green); font-weight: 400; }
+/* çalışma ortamı */
+.ortam img { width: 100%; height: 100vh; object-fit: cover; display: block; }
 
-body.vid .tag { opacity: 0; }
-/* ilerleme */
-.dots { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 20; }
-.dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(239,230,210,.22); transition: background .3s; }
-.dots i.on { background: var(--green); }
-.hint { position: fixed; bottom: 18px; right: 28px; font-size: 11px; color: rgba(239,230,210,.3); z-index: 20; }
+/* açılış */
+.acilis { flex-direction: column; gap: 5vh; padding: 10vh 4vw; }
+.acilis h1 { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; text-transform: uppercase;
+  font-size: clamp(56px, 11vw, 170px); line-height: .85; text-align: center; }
+.acilis h1 span { color: var(--green); }
+.acilis .kural { width: min(72vw, 900px); transform: rotate(-1.5deg); box-shadow: 0 18px 40px rgba(0,0,0,.5); }
 
-.sw img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1s ease; }
-.sw .o2 { opacity: 0; }
-.sw.st1 .o2 { opacity: 1; }
-body.ortam .tag { opacity: 0; }
-/* 0 — açılış */
-.s0 { flex-direction: column; gap: 5vh; }
-.s0 h1 { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; text-transform: uppercase;
-  font-size: clamp(56px, 11vw, 170px); line-height: .85; text-align: center; color: var(--paper); }
-.s0 h1 span { color: var(--green); }
-.s0 .kural { width: min(70vw, 900px); transform: rotate(-1.5deg); box-shadow: 0 18px 40px rgba(0,0,0,.5); }
-
-/* 1 — malzeme */
-.s1 .stage { position: relative; width: 100vw; height: 100vh; }
-.s1 img { position: absolute; top: 50%; left: 50%; height: 78vh; width: auto;
+/* malzeme: kaydırdıkça değişen sahne */
+.malzeme { display: block; height: 320vh; }
+.malzeme .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.malzeme img { position: absolute; top: 50%; left: 50%; height: 78vh; width: auto;
   box-shadow: 0 20px 45px rgba(0,0,0,.55); transition: transform 1.1s cubic-bezier(.6,.05,.2,1), opacity .9s ease, filter .9s ease; }
-.s1 .k1 { transform: translate(-155%, -50%) rotate(-5deg); }
-.s1 .k2 { transform: translate(-50%, -52%) rotate(1.5deg); z-index: 2; }
-.s1 .k3 { transform: translate(55%, -49%) rotate(4deg); }
-.s1 .art { transform: translate(-50%, -50%) rotate(-2deg) scale(.92); opacity: 0; }
-.s1 .dal { height: 82vh; width: auto; box-shadow: none; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); transform: translate(-50%, -50%) rotate(1deg) scale(.6); opacity: 0; z-index: 5; }
-/* adım 2: sayfalar gider, artıklar gelir */
-.s1.st1 .k1 { transform: translate(-260%, -60%) rotate(-14deg); opacity: 0; filter: grayscale(1); }
-.s1.st1 .k2 { transform: translate(-50%, 40%) rotate(10deg); opacity: 0; filter: grayscale(1); }
-.s1.st1 .k3 { transform: translate(170%, -40%) rotate(14deg); opacity: 0; filter: grayscale(1); }
-.s1.st1 .art, .s1.st2 .art { transform: translate(-50%, -50%) rotate(-2deg) scale(1); opacity: 1; }
-/* adım 3: dalgalar */
-.s1.st2 .k1, .s1.st2 .k2, .s1.st2 .k3 { opacity: 0; }
-.s1.st2 .k1 { transform: translate(-260%, -60%) rotate(-14deg); }
-.s1.st2 .k2 { transform: translate(-50%, 40%) rotate(10deg); }
-.s1.st2 .k3 { transform: translate(170%, -40%) rotate(14deg); }
-.s1.st2 .art { filter: brightness(.45) grayscale(.6); }
-.s1.st2 .dal { transform: translate(-50%, -50%) rotate(-1deg) scale(1); opacity: 1; }
+.malzeme .k1 { transform: translate(-155%, -50%) rotate(-5deg); }
+.malzeme .k2 { transform: translate(-50%, -52%) rotate(1.5deg); z-index: 2; }
+.malzeme .k3 { transform: translate(55%, -49%) rotate(4deg); }
+.malzeme .art { transform: translate(-50%, -50%) rotate(-2deg) scale(.92); opacity: 0; pointer-events: none; }
+.malzeme .dal { height: 82vh; box-shadow: none; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6));
+  transform: translate(-50%, -50%) rotate(1deg) scale(.6); opacity: 0; z-index: 5; pointer-events: none; }
+.malzeme.st1 .k1, .malzeme.st2 .k1 { transform: translate(-260%, -60%) rotate(-14deg); opacity: 0; filter: grayscale(1); pointer-events: none; }
+.malzeme.st1 .k2, .malzeme.st2 .k2 { transform: translate(-50%, 40%) rotate(10deg); opacity: 0; filter: grayscale(1); pointer-events: none; }
+.malzeme.st1 .k3, .malzeme.st2 .k3 { transform: translate(170%, -40%) rotate(14deg); opacity: 0; filter: grayscale(1); pointer-events: none; }
+.malzeme.st1 .art, .malzeme.st2 .art { transform: translate(-50%, -50%) rotate(-2deg) scale(1); opacity: 1; }
+.malzeme.st1 .art { pointer-events: auto; }
+.malzeme.st2 .art { filter: brightness(.45) grayscale(.6); }
+.malzeme.st2 .dal { transform: translate(-50%, -50%) rotate(-1deg) scale(1); opacity: 1; pointer-events: auto; }
 
-/* 2 — storyboard */
-.s2 .row { display: flex; gap: 2.4vw; align-items: center; justify-content: center; padding: 0 3vw; }
-.s2 img { cursor: zoom-in; box-shadow: 0 16px 36px rgba(0,0,0,.5); transition: transform .3s ease; }
-.s2 img:hover { transform: translateY(-6px) rotate(0deg) !important; }
-.s2 .sb1 { width: 36vw; transform: rotate(-1.5deg); }
-.s2 .sb2, .s2 .sb3 { height: 66vh; }
-.s2 .sb2 { transform: rotate(1.2deg); }
-.s2 .sb3 { transform: rotate(-1deg); }
+/* storyboard */
+.sb .row { display: flex; gap: 2.4vw; align-items: center; justify-content: center; padding: 8vh 3vw; }
+.sb img { box-shadow: 0 16px 36px rgba(0,0,0,.5); transition: transform .3s ease; }
+.sb img:hover { transform: translateY(-6px) !important; }
+.sb .sb1 { width: 36vw; transform: rotate(-1.5deg); }
+.sb .sb2, .sb .sb3 { height: 66vh; }
+.sb .sb2 { transform: rotate(1.2deg); }
+.sb .sb3 { transform: rotate(-1deg); }
 
-/* büyütme */
-.zoom { position: fixed; inset: 0; z-index: 50; background: rgba(8,10,7,.94); display: none;
-  align-items: center; justify-content: center; cursor: zoom-out; }
-.zoom.on { display: flex; }
-.zoom img { max-width: 94vw; max-height: 94vh; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
-
-/* 3 — video */
-.s3 { background: #000; }
-.s3 video { width: 100vw; height: 100vh; object-fit: contain; cursor: pointer; background: #000; }
+/* video */
+.vid { background: #000; }
+.vid video { width: 100vw; height: 100vh; object-fit: contain; cursor: pointer; background: #000; display: block; }
 .play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 120px; height: 120px;
   border-radius: 50%; border: 2px solid var(--paper); background: rgba(17,22,15,.55); cursor: pointer;
   display: flex; align-items: center; justify-content: center; transition: opacity .3s, transform .2s; }
 .play:hover { transform: translate(-50%, -50%) scale(1.06); border-color: var(--green); }
 .play::after { content: ""; border-left: 34px solid var(--paper); border-top: 21px solid transparent;
   border-bottom: 21px solid transparent; margin-left: 9px; }
-.s3.playing .play { opacity: 0; pointer-events: none; }
-.vfs { position: absolute; right: 26px; bottom: 54px; font: 12px "IBM Plex Mono", monospace; letter-spacing: .1em;
+.vid.playing .play { opacity: 0; pointer-events: none; }
+.vfs { position: absolute; right: 26px; bottom: 26px; font: 12px "IBM Plex Mono", monospace; letter-spacing: .1em;
   color: var(--paper); background: rgba(17,22,15,.6); border: 1px solid rgba(239,230,210,.35); padding: 8px 12px; cursor: pointer; }
 .vfs:hover { border-color: var(--green); color: var(--green); }
+
+/* yakınlaştırma */
+.zoom { position: fixed; inset: 0; z-index: 50; background: rgba(8,10,7,.95); display: none; overflow: hidden; }
+.zoom.on { display: block; }
+.zoom img { position: absolute; top: 50%; left: 50%; max-width: 94vw; max-height: 94vh;
+  transform: translate(-50%, -50%); transform-origin: 0 0; cursor: zoom-in; box-shadow: 0 20px 50px rgba(0,0,0,.6);
+  user-select: none; -webkit-user-drag: none; }
+.zoom.deep img { cursor: grab; }
+.zoom .kapat { position: absolute; top: 18px; right: 22px; z-index: 2; font: 26px/1 "IBM Plex Mono", monospace;
+  color: var(--paper); background: none; border: 0; cursor: pointer; padding: 6px 10px; }
+.zoom .kapat:hover { color: var(--green); }
+.zoom .ipucu { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); font-size: 11px; color: rgba(239,230,210,.4); }
 </style>
 </head>
 <body>
 
-<div class="tag"><b>●</b> Tanburik 2027 — Intro Loop</div>
+<section class="ortam"><img class="z" src="media/ortam1.jpg" alt=""></section>
+<section class="ortam"><img class="z" src="media/ortam2.jpg" alt=""></section>
 
-<section class="slide sw on">
-  <img class="o1" src="media/ortam1.jpg" alt="">
-  <img class="o2" src="media/ortam2.jpg" alt="">
-</section>
-
-<section class="slide s0">
+<section class="acilis">
   <h1>Tanburik <span>2027</span><br>Intro Loop</h1>
-  <img class="kural" src="media/kural.jpg" alt="Limit yourself! 1 Sarah Kay book, 2 Times magazine is all you have for this project and! Green is your theme color">
+  <img class="kural z" src="media/kural.jpg" alt="Limit yourself! 1 Sarah Kay book, 2 Times magazine is all you have for this project and! Green is your theme color">
 </section>
 
-<section class="slide s1">
+<section class="malzeme" id="malzeme">
   <div class="stage">
-    <img class="art" src="media/artiklar.jpg" alt="">
-    <img class="k1" src="media/kolaj1.jpg" alt="">
-    <img class="k3" src="media/kolaj3.jpg" alt="">
-    <img class="k2" src="media/kolaj2.jpg" alt="">
-    <img class="dal" src="media/dalgalar.webp" alt="">
+    <img class="art z" src="media/artiklar.jpg" alt="">
+    <img class="k1 z" src="media/kolaj1.jpg" alt="">
+    <img class="k3 z" src="media/kolaj3.jpg" alt="">
+    <img class="k2 z" src="media/kolaj2.jpg" alt="">
+    <img class="dal z" src="media/dalgalar.webp" alt="">
   </div>
 </section>
 
-<section class="slide s2">
+<section class="sb">
   <div class="row">
-    <img class="sb1" src="media/sb1.jpg" alt="Storyboard 1">
-    <img class="sb2" src="media/sb2.jpg" alt="Storyboard 2">
-    <img class="sb3" src="media/sb3.jpg" alt="Storyboard 3">
+    <img class="sb1 z" src="media/sb1.jpg" alt="">
+    <img class="sb2 z" src="media/sb2.jpg" alt="">
+    <img class="sb3 z" src="media/sb3.jpg" alt="">
   </div>
 </section>
 
-<section class="slide s3">
+<section class="vid" id="vid">
   <video id="v" src="media/video.mp4" poster="media/poster.jpg" loop muted playsinline preload="auto"></video>
   <div class="play" id="play" title="Oynat"></div>
   <button class="vfs" id="vfs">TAM EKRAN</button>
 </section>
 
-<div class="zoom" id="zoom"><img alt=""></div>
-<div class="dots" id="dots"></div>
-<div class="hint">← → ile ilerle · F tam ekran</div>
+<div class="zoom" id="zoom">
+  <button class="kapat" id="kapat" title="Kapat">✕</button>
+  <img alt="">
+  <div class="ipucu">tıkla: yakınlaştır · sürükle: gezin · tekerlek: ölçek · Esc: kapat</div>
+</div>
 
 <script>
-// her slayt: kaç adımı var
-const slides = [...document.querySelectorAll('.slide')];
-const steps = [2, 1, 3, 1, 1];
-let si = 0, st = 0;
-const dots = document.getElementById('dots');
-slides.forEach(() => dots.appendChild(document.createElement('i')));
-const v = document.getElementById('v'), s3 = slides[4];
+// --- malzeme sahnesi: kaydırma ilerledikçe 3 adım
+const mz = document.getElementById('malzeme');
+function sahne() {
+  const r = mz.getBoundingClientRect();
+  const p = -r.top / (r.height - innerHeight);
+  mz.classList.toggle('st1', p > .28 && p <= .62);
+  mz.classList.toggle('st2', p > .62);
+}
+addEventListener('scroll', sahne, { passive: true }); sahne();
 
-function render() {
-  slides.forEach((s, i) => s.classList.toggle('on', i === si));
-  slides[0].classList.toggle('st1', si === 0 && st === 1);
-  document.body.classList.toggle('ortam', si === 0);
-  const s1 = slides[2];
-  s1.classList.toggle('st1', si === 2 && st === 1);
-  s1.classList.toggle('st2', si === 2 && st === 2);
-  document.body.classList.toggle('vid', si === 4);
-  [...dots.children].forEach((d, i) => d.classList.toggle('on', i === si));
-  if (si !== 4 && !v.paused) { v.pause(); s3.classList.remove('playing'); }
+// --- video: tıkla başlat/durdur, döngüde döner
+const v = document.getElementById('v'), vs = document.getElementById('vid');
+function videoAcKapa() {
+  if (v.paused) { v.play(); vs.classList.add('playing'); } else { v.pause(); vs.classList.remove('playing'); }
 }
-function next() {
-  if (st < steps[si] - 1) st++;
-  else if (si < slides.length - 1) { si++; st = 0; }
-  render();
-}
-function prev() {
-  if (st > 0) st--;
-  else if (si > 0) { si--; st = steps[si] - 1; }
-  render();
-}
-function toggleVideo() {
-  if (v.paused) { v.play(); s3.classList.add('playing'); }
-  else { v.pause(); s3.classList.remove('playing'); }
-}
-
-const zoom = document.getElementById('zoom');
-document.querySelectorAll('.s2 img').forEach(im => im.addEventListener('click', e => {
-  e.stopPropagation(); zoom.querySelector('img').src = im.src; zoom.classList.add('on');
-}));
-zoom.addEventListener('click', e => { e.stopPropagation(); zoom.classList.remove('on'); });
-
-v.addEventListener('click', e => { e.stopPropagation(); toggleVideo(); });
-document.getElementById('play').addEventListener('click', e => { e.stopPropagation(); toggleVideo(); });
-document.getElementById('vfs').addEventListener('click', e => {
-  e.stopPropagation();
-  if (document.fullscreenElement) document.exitFullscreen(); else s3.requestFullscreen();
+v.addEventListener('click', videoAcKapa);
+document.getElementById('play').addEventListener('click', videoAcKapa);
+document.getElementById('vfs').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen(); else vs.requestFullscreen();
 });
 
-document.addEventListener('keydown', e => {
-  if (zoom.classList.contains('on') && e.key === 'Escape') { zoom.classList.remove('on'); return; }
-  if (['ArrowRight', 'PageDown', 'ArrowDown'].includes(e.key)) { e.preventDefault(); next(); }
-  else if (['ArrowLeft', 'PageUp', 'ArrowUp'].includes(e.key)) { e.preventDefault(); prev(); }
-  else if (e.key === ' ') { e.preventDefault(); si === 4 ? toggleVideo() : next(); }
-  else if (e.key === 'f' || e.key === 'F') {
-    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+// --- yakınlaştırma
+const zoom = document.getElementById('zoom'), zi = zoom.querySelector('img');
+let s = 1, x = 0, y = 0, surukle = null, oynadi = false;
+function sifirla() { s = 1; zi.style.cssText = ''; zoom.classList.remove('deep'); }
+function uygula() {
+  zoom.classList.toggle('deep', s > 1);
+  zi.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+}
+function ac(src) { sifirla(); zi.src = src; zoom.classList.add('on'); }
+function kapat() { zoom.classList.remove('on'); sifirla(); }
+function yakinlas(yeni, cx, cy) {
+  yeni = Math.min(8, Math.max(1, yeni));
+  if (yeni === 1) { sifirla(); return; }
+  if (s === 1) {
+    const r = zi.getBoundingClientRect();
+    x = r.left; y = r.top;
+    zi.style.width = r.width + 'px'; zi.style.height = r.height + 'px';
+    zi.style.maxWidth = 'none'; zi.style.maxHeight = 'none'; zi.style.top = '0'; zi.style.left = '0';
   }
+  x = cx - (cx - x) * yeni / s; y = cy - (cy - y) * yeni / s; s = yeni; uygula();
+}
+document.querySelectorAll('img.z').forEach(im => im.addEventListener('click', () => ac(im.src)));
+zi.addEventListener('mousedown', e => { e.preventDefault(); surukle = [e.clientX, e.clientY, x, y]; oynadi = false; });
+addEventListener('mousemove', e => {
+  if (!surukle || s === 1) return;
+  const dx = e.clientX - surukle[0], dy = e.clientY - surukle[1];
+  if (Math.abs(dx) + Math.abs(dy) > 4) oynadi = true;
+  x = surukle[2] + dx; y = surukle[3] + dy; uygula();
 });
-// boş alana tıklayınca ilerle (videoda değil)
-document.addEventListener('click', () => { if (si !== 4 && !zoom.classList.contains('on')) next(); });
-render();
+addEventListener('mouseup', e => {
+  if (surukle && !oynadi && zoom.classList.contains('on')) yakinlas(s < 2.5 ? 2.5 : s < 5 ? 5 : 1, e.clientX, e.clientY);
+  surukle = null;
+});
+zoom.addEventListener('wheel', e => { e.preventDefault(); yakinlas(s * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
+zoom.addEventListener('click', e => { if (e.target === zoom) kapat(); });
+document.getElementById('kapat').addEventListener('click', kapat);
+
+// --- klavye
+addEventListener('keydown', e => {
+  if (zoom.classList.contains('on')) { if (e.key === 'Escape') kapat(); e.preventDefault(); return; }
+  if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  const r = vs.getBoundingClientRect();
+  if (e.key === ' ' && r.top < innerHeight / 2 && r.bottom > innerHeight / 2) { e.preventDefault(); videoAcKapa(); }
+});
 </script>
 </body>
 </html>
