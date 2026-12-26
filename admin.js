@@ -58,6 +58,7 @@
     const s = JSON.parse(JSON.stringify(song));
     s.key = String(song.key).replace(/^\s*[A-G][#b♯♭]?/, newRoot);
     s.chords = transposeChordText(song.chords, k);
+    [s, ...(s.versions || [])].forEach(v => ["lyrics", "latin"].forEach(f => { if (v[f]) v[f] = transposeLyrics(v[f], k); })); // söz üstü akorlar
     if (song.guitar) { s.guitar = {}; for (const [n, sh] of Object.entries(song.guitar)) s.guitar[transposeChord(norm(n), k)] = transposeShape(sh, k.semis); }
     if (song.voicing) { s.voicing = {}; for (const [n, v] of Object.entries(song.voicing)) s.voicing[transposeChord(norm(n), k)] = String(v).trim().split(/\s+/).map(x => NOTE_RE.test(x) ? mvNote(x, k) : x).join(" "); }
     return s;
@@ -126,7 +127,7 @@
           ${field("v" + i + "-title", "başlık", v.title || "")}
           ${field("v" + i + "-lyrics", "sözler", v.lyrics || "", { area: true, rows: 8 })}
           ${v.latin !== undefined || v.lang === "greek" ? field("v" + i + "-latin", "Latin okunuşu", v.latin || "", { area: true, rows: 6 }) : ""}</div>`).join("")
-      : field("lyrics", "sözler <em>(kıtalar arasında boş satır)</em>", s.lyrics || "", { area: true, rows: 10 })
+      : field("lyrics", "sözler <em>(kıtalar arasında boş satır; söz üstü akor: [Fm]Do I have to [Fm/E]rule)</em>", s.lyrics || "", { area: true, rows: 10 })
         + ((s.lang || "") === "greek" ? field("latin", "Latin okunuşu", s.latin || "", { area: true, rows: 6 }) : "")
         + (s.tr ? field("tr", "çeviri", s.tr || "", { area: true, rows: 6 }) : "");
     return `

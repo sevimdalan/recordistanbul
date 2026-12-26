@@ -3,6 +3,7 @@
 const SECTIONS=[
   {keys:["melodi","melody","intro","giriş","giris","aranağme","aranagme","ara"],tr:"Melodi",en:"Melody"},
   {keys:["şan","san","kıta","kita","zemin","verse"],tr:"Kıta",en:"Verse"},
+  {keys:["pre-chorus","ön-nakarat"],tr:"Ön nakarat",en:"Pre-Chorus"},
   {keys:["nak","nakarat","chorus"],tr:"Nakarat",en:"Chorus"},
   {keys:["meyan","bridge"],tr:"Meyan",en:"Bridge"},
   {keys:["taksim","solo"],tr:"Taksim",en:"Solo"},
@@ -44,6 +45,23 @@ const CH_RE=/^([A-G])([#b]{0,2})(.*?)(?:\/([A-G][#b]{0,2}))?$/;
 function transposeChord(c,k){
   const m=c.match(CH_RE); if(!m)return c;
   return moveNote(m[1]+m[2],k.steps,k.semis,k.preferFlat)+m[3]+(m[4]?"/"+moveNote(m[4],k.steps,k.semis,k.preferFlat):"");
+}
+/* ---------- Söz üstü akorlar ----------
+   Söz içinde akor, denk geldiği hecenin hemen önüne köşeli parantezle yazılır: "[Fm]Do I have to [Fm/E]rule".
+   Satır sonunda sözsüz akor da olur: "world? [Fm/D]". Tonla birlikte transpoze olur. */
+const LYCH=/\[([A-G][#b♯♭]{0,2}(?:maj|min|dim|aug|sus|add|[mM0-9+°ø()#b♯♭-])*(?:\/[A-G][#b♯♭]?)?)\]/g;
+const hasLyCh=t=>String(t||"").search(LYCH)>=0;
+const lyChNorm=c=>c.replace(/♯/g,"#").replace(/♭/g,"b");
+function transposeLyrics(t,k){return String(t||"").replace(LYCH,(m,c)=>"["+transposeChord(lyChNorm(c),k)+"]");}
+function lyLineHTML(line,k){
+  if(!hasLyCh(line))return esc(line);
+  // Kelime bölünmez; her akor kendi hecesinin üstünde, iki akor üst üste binmez
+  return line.trim().split(/\s+/).map(w=>{
+    const p=w.split(LYCH); if(p.length===1)return esc(w); // [söz, akor, söz, akor, söz…]
+    let o=esc(p[0]);
+    for(let i=1;i<p.length;i+=2)o+=`<span class="lp"><span class="lc">${esc(transposeChord(lyChNorm(p[i]),k).replace(/#/g,"♯").replace(/b/g,"♭"))}</span><span class="lx">${esc(p[i+1])||"&nbsp;"}</span></span>`;
+    return `<span class="lw">${o}</span>`;
+  }).join(" ");
 }
 const accGlyph=s=>s.replace(/##/g,"𝄪").replace(/#/g,"♯").replace(/b/g,"♭");
 function chordHTML(c,stack,opt){
@@ -258,16 +276,16 @@ function sheetHTML(s,t,asRoot){
     const verseHTML=i=>{
       const nl=Math.max(...data.map(d=>(d[i]||[]).length));
       let cells="";
-      for(let j=0;j<nl;j++)cells+=cols.map((c,k)=>`<div class="c${k}${c.muted?" tr":""}">${esc((data[k][i]||[])[j]||"")}</div>`).join("");
+      for(let j=0;j<nl;j++)cells+=cols.map((c,ci)=>`<div class="c${ci}${c.muted?" tr":""}">${lyLineHTML((data[ci][i]||[])[j]||"",k)}</div>`).join("");
       return `<div class="verse${n===1?" one":""}" style="--n:${n}">${cells}</div>`;
     };
-    const all=[...Array(ns).keys()];
+    const all=[...Array(ns).keys()], wch=cols.some(c=>hasLyCh(c.t))?" wch":"";
     if(n===1&&ns>1){
       // Tek dil: kıtaları ikiye böl, sol sütun sağa, sağ sütun sola yaslı (sırt sırta)
       const half=Math.ceil(ns/2);
-      lyr=`<div class="lyr flow2"><div class="fl">${all.slice(0,half).map(verseHTML).join("")}</div><div class="fr">${all.slice(half).map(verseHTML).join("")}</div></div>`;
+      lyr=`<div class="lyr flow2${wch}"><div class="fl">${all.slice(0,half).map(verseHTML).join("")}</div><div class="fr">${all.slice(half).map(verseHTML).join("")}</div></div>`;
     }else{
-      lyr=`<div class="lyr">${head}${all.map(verseHTML).join("")}</div>`;
+      lyr=`<div class="lyr${wch}">${head}${all.map(verseHTML).join("")}</div>`;
     }
   }else if(lyricVs.length){
     lyr=`<div class="empty">sözler henüz eklenmedi</div>`;
